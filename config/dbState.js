@@ -14,7 +14,7 @@ function markDbDown() {
 
 function isConnectionError(error) {
     const msg = String((error && error.message) || error || '');
-    return /ECONNREFUSED|ETIMEDOUT|ENOTFOUND|Connection terminated|SequelizeConnection|the database system is starting|connect ECONNREFUSED/i.test(msg);
+    return /ECONNREFUSED|ETIMEDOUT|ENOTFOUND|Connection terminated|SequelizeConnection|the database system is starting|connect ECONNREFUSED|password authentication failed|no pg_hba\.conf|database ".*" does not exist/i.test(msg);
 }
 
 function voucherListError(error) {

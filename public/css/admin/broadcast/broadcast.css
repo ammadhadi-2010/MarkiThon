@@ -1,0 +1,43 @@
+.sa-bc-layout { display: grid; gap: 16px; }
+.sa-bc-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.sa-bc-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.22);
+    color: #bfdbfe;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+}
+.sa-bc-composer textarea { min-height: 120px; width: 100%; }
+.sa-bc-composer label, .sa-bc-groups label {
+    display: block;
+    margin: 8px 0 4px;
+    font-size: 13px;
+}
+.sa-bc-composer input, .sa-bc-composer select, .sa-bc-composer textarea,
+.sa-bc-groups input, .sa-bc-groups textarea, .sa-bc-groups select {
+    width: 100%;
+    box-sizing: border-box;
+    background: #10182c;
+    color: #f8fafc;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+.sa-bc-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.sa-bc-preview {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.65);
+    white-space: pre-wrap;
+    color: #cbd5e1;
+    min-height: 60px;
+}
+.sa-bc-shops { max-height: 180px; overflow: auto; border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 8px; padding: 8px; }
+.sa-bc-shops label { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+.sa-bc-member { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
+@media (max-width: 900px) {
+    .sa-bc-split { grid-template-columns: 1fr !important; }
+}

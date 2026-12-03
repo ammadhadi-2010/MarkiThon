@@ -53,7 +53,7 @@ exports.loginShop = async (req, res) => {
         // Generate JWT Token
         const token = jwt.sign(
             { shopId: shop.id, phone: shop.phone },
-            process.env.JWT_SECRET || 'markithon_secret',
+            require('../utils/jwtSecret').jwtSecret(),
             { expiresIn: '30d' }
         );
 

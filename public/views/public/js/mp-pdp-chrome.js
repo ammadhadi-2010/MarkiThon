@@ -35,8 +35,8 @@ function mpPdpChromeMarkup() {
         </div>
     </header>
     <nav class="mp-catbar" aria-label="Categories">
-        <a class="mp-catbar-all" href="/#categories">All Categories</a>
+        <a class="mp-catbar-all" href="/categories">All Categories</a>
         ${links}
-        <a class="mp-catbar-shop" href="/#categories">Shop by Category</a>
+        <a class="mp-catbar-shop" href="/categories">Shop by Category</a>
     </nav>`;
 }

@@ -9,6 +9,9 @@ const WholesaleOrderItem = sequelize.define('WholesaleOrderItem', {
     quantityMeters: { type: DataTypes.FLOAT, allowNull: false },
     quantitySold: { type: DataTypes.FLOAT, allowNull: true },
     sellUnit: { type: DataTypes.STRING, allowNull: true },
+    color: { type: DataTypes.STRING, allowNull: true },
+    design: { type: DataTypes.STRING, allowNull: true },
+    size: { type: DataTypes.STRING, allowNull: true },
     rate: { type: DataTypes.FLOAT, allowNull: false },
     total: { type: DataTypes.FLOAT, allowNull: false }
 });

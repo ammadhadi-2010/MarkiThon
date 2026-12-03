@@ -3,8 +3,10 @@ const ShopDigitalSetup = require('../models/ShopDigitalSetup');
 const Setting = require('../models/Setting');
 const { SHOP_TYPES, BUSINESS_TYPES } = ShopProfile;
 const { categoriesForShop } = require('../utils/shopCatalog');
+const { crockeryProfileBlock } = require('../utils/crockeryCatalog');
 const { resolveShopType } = require('../utils/shopTypeCatalog');
 const { activeShopId } = require('../utils/shopScope');
+const { shopkeeperPhotoUrl } = require('../utils/vendorProfile');
 
 function pickShopType(raw, fallback) {
     if (SHOP_TYPES.includes(raw)) return raw;
@@ -44,6 +46,9 @@ async function mergedProfile() {
     const digital = await getOrCreateDigital();
     const data = { ...profile.toJSON(), ...digital.toJSON(), shopName: profile.shopName, ownerName: profile.ownerName };
     data.catalogCategories = categoriesForShop(profile.shopType, profile.productTypes);
+    data.crockery = crockeryProfileBlock(profile.productTypes);
+    const photo = await shopkeeperPhotoUrl(profile.ShopId);
+    if (photo) data.imageUrl = photo;
     return data;
 }
 

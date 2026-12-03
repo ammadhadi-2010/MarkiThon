@@ -138,6 +138,10 @@ document.addEventListener('DOMContentLoaded', () => {
         saveWholesaler(e).catch((err) => showToast(err.message));
     });
     document.getElementById('cancelWl').addEventListener('click', resetWholesalerForm);
+    document.getElementById('wlBack')?.addEventListener('click', () => {
+        resetWholesalerForm();
+        if (typeof showView === 'function') showView('inventory');
+    });
     document.getElementById('wlListSearch').addEventListener('input', renderWholesalers);
     document.getElementById('globalSearch').addEventListener('input', (e) => {
         const view = document.getElementById('view-wholesalers');

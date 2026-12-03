@@ -2,6 +2,9 @@ function actionMenuHtml(id, extra = '', opts = {}) {
     const share = opts.share
         ? `<button type="button" data-id="${id}" data-act="share">Share Product</button>`
         : '';
+    const qrslips = opts.qrslips
+        ? `<button type="button" data-id="${id}" data-act="qrslips">QR Slips</button>`
+        : '';
     const history = opts.history
         ? `<button type="button" data-id="${id}" data-act="history">View History</button>`
         : '';
@@ -14,6 +17,7 @@ function actionMenuHtml(id, extra = '', opts = {}) {
                 ${extra}
                 <button type="button" data-id="${id}" data-act="edit">${editLabel}</button>
                 ${share}
+                ${qrslips}
                 ${history}
                 <button type="button" class="danger" data-id="${id}" data-act="delete">${deleteLabel}</button>
             </div>

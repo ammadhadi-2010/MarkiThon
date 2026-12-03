@@ -1,30 +1,72 @@
-const MP_CATEGORIES = [
-    ['Lawn', 'https://images.unsplash.com/photo-1612423284934-2850a4ea6b0f?auto=format&fit=crop&w=400&q=80'],
-    ['Suits', 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=400&q=80'],
-    ['Fabrics', 'https://images.unsplash.com/photo-1558171813-4d70ee78b90f?auto=format&fit=crop&w=400&q=80'],
-    ['Bedsheets', 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=400&q=80'],
-    ['Blankets', 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=400&q=80'],
-    ['Garments', 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=400&q=80'],
-    ['Shoes', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=400&q=80'],
-    ['Home & Living', 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=400&q=80'],
-    ['Beauty', 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=400&q=80'],
-    ['More', 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=400&q=80']
-];
+const MP_CAT_FALLBACK = 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110">'
+    + '<rect fill="#10192c" width="160" height="110"/>'
+    + '<text x="80" y="62" fill="#8b9bb8" font-size="13" text-anchor="middle">Category</text></svg>'
+);
+
+function mpCatImgFallback(img) {
+    if (!img || img.getAttribute('data-fallback') === '1') {
+        if (img) {
+            img.onerror = null;
+            img.removeAttribute('src');
+            img.style.display = 'none';
+            if (img.parentNode) img.parentNode.classList.add('is-noimg');
+        }
+        return;
+    }
+    img.setAttribute('data-fallback', '1');
+    img.onerror = function () { mpCatImgFallback(img); };
+    img.src = MP_CAT_FALLBACK;
+}
+
+function mpCatImage(url, name) {
+    const src = String(url || '').trim() || MP_CAT_FALLBACK;
+    const alt = String(name || 'Category');
+    return `<img src="${mpEscape(src)}" alt="${mpEscape(alt)}" loading="lazy"
+        onerror="mpCatImgFallback(this)">`;
+}
+
+function mpCatCard(row, extraClass) {
+    const name = row.name || 'Category';
+    const href = '/categories/' + encodeURIComponent(row.slug || '');
+    return `<a class="mp-cat ${extraClass || ''}" href="${href}" data-mpcat="${mpEscape(row.slug || '')}">
+        ${mpCatImage(row.imageurl, name)}
+        <span><strong>${mpEscape(name)}</strong></span>
+    </a>`;
+}
 
 function mpCategoriesMarkup() {
-    const cards = MP_CATEGORIES.map((row) => `
-        <a class="mp-cat" href="#categories" data-mpq="${row[0]}">
-            <img src="${row[1]}" alt="">
-            <span><strong>${row[0]}</strong></span>
-        </a>`).join('');
     return `
     <section class="mp-block" id="categories">
         <div class="mp-head">
             <div>
                 <h2>Explore Categories</h2>
             </div>
-            <a href="#categories">View All Categories</a>
+            <a href="/categories">View All Categories</a>
         </div>
-        <div class="mp-cats">${cards}</div>
+        <div class="mp-cats" id="mpExploreStrip"><p class="mp-empty">Loading categories…</p></div>
     </section>`;
+}
+
+async function mpFetchExploreCategories(featured) {
+    const query = featured ? '?featured=true' : '';
+    const res = await fetch('/api/explore-categories' + query);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return [];
+    return Array.isArray(data.categories) ? data.categories : [];
+}
+
+async function mpLoadExploreStrip(root) {
+    const strip = (root || document).querySelector('#mpExploreStrip');
+    if (!strip) return [];
+    try {
+        const rows = await mpFetchExploreCategories(true);
+        strip.innerHTML = rows.length
+            ? rows.map((row) => mpCatCard(row)).join('')
+            : '<p class="mp-empty">No featured categories yet.</p>';
+        return rows;
+    } catch (error) {
+        strip.innerHTML = '<p class="mp-empty">Could not load categories.</p>';
+        return [];
+    }
 }

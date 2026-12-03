@@ -2,7 +2,10 @@ function wholesalersMarkup() {
     return `
     <div class="split">
         <div class="card">
-            <div class="card-title"><span class="plus">+</span> Add Wholesaler</div>
+            <div class="rp-page-bar">
+                <button type="button" class="ghost" id="wlBack">Back to Inventory</button>
+                <div class="card-title"><span class="plus">+</span> Add Wholesaler</div>
+            </div>
             <p class="wl-hint">B2B clients who buy in bulk at wholesale rates.</p>
             <form id="wlForm" autocomplete="off">
                 <input id="wlEditId" name="wlEditId" type="hidden" autocomplete="off">

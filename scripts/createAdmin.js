@@ -8,7 +8,7 @@ require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') }
 const {
     OFFICIAL_ADMIN_EMAIL,
     upsertSuperAdmin
-} = require('../utils/adminAuthStore');
+} = require('../utils/admin/authStore');
 
 const DEFAULT_PASSWORD = 'Admin@MarkiThon2026';
 

@@ -42,6 +42,7 @@ function mpMapStoreProduct(row, shopName) {
         storeNewArrival: Boolean(row.storeNewArrival),
         storeSale: Boolean(row.storeSale) || hasDiscount,
         category: row.category || 'Products',
+        subCategory: row.subCategory || '',
         unit: row.stockUnit || 'Piece',
         variants: [row.stockUnit || 'Standard'],
         desc: row.title || '',

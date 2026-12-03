@@ -6,15 +6,16 @@ const StockHistory = sequelize.define('StockHistory', {
     date: { type: DataTypes.DATE, defaultValue: DataTypes.NOW },
     ProductId: { type: DataTypes.UUID, allowNull: true },
     productId: { type: DataTypes.UUID, allowNull: true },
-    type: {
-        type: DataTypes.ENUM('Purchase', 'Wholesale Sale', 'Retail Sale'),
-        allowNull: false
-    },
+        type: {
+            type: DataTypes.ENUM('Purchase', 'Wholesale Sale', 'Retail Sale', 'Return', 'Breakage'),
+            allowNull: false
+        },
     quantityChange: { type: DataTypes.FLOAT, allowNull: true },
     quantity: { type: DataTypes.FLOAT, allowNull: true },
     balance: { type: DataTypes.FLOAT, allowNull: false },
     referenceNumber: { type: DataTypes.STRING },
     ref: { type: DataTypes.STRING },
+    unit: { type: DataTypes.STRING },
     ShopId: { type: DataTypes.INTEGER, defaultValue: 1 }
 });
 

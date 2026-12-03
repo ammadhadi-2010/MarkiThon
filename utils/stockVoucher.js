@@ -30,15 +30,27 @@ function voucherFields(result, body) {
         weight: r.weight,
         weightUnit: r.weightUnit,
         size: r.size,
-        dimensions: r.dimensions
+        design: r.design,
+        dimensions: r.dimensions,
+        productId: r.product && r.product.id,
+        productTitle: r.productTitle || (result.product && result.product.title),
+        rate: r.rate,
+        amount: r.amount,
+        stockUnit: r.stockUnit,
+        sellUnit: r.sellUnit,
+        wholesale: r.wholesale,
+        retail: r.retail,
+        minRate: r.minRate
     }));
+    const titles = result.titles
+        || [...new Set(variants.map((v) => v.productTitle).filter(Boolean))].join(', ');
     return {
         billNo: result.billNo,
         receivedAt: result.receivedAt,
         supplierId: result.supplier.id,
         supplierName: result.supplier.name,
         productId: result.product.id,
-        productTitle: result.product.title,
+        productTitle: titles || result.product.title,
         stockUnit: result.unit,
         sellUnit: body.sellUnit || result.product.sellUnit || 'Gaz',
         purchasePrice: result.rate,
@@ -50,7 +62,7 @@ function voucherFields(result, body) {
         paymentMode: result.mode,
         payMethod: body.payMethod || 'Cash',
         variants: JSON.stringify(variants),
-        ShopId: result.product.ShopId || 1
+        ShopId: Number(result.shopId || result.product.ShopId) || 1
     };
 }
 
@@ -66,7 +78,11 @@ function serializeVoucher(row) {
             supplierName: json.supplierName || '-',
             productId: json.productId,
             productTitle: json.productTitle || '-',
-            colors: variants.map((v) => v && v.color).filter(Boolean).join(', ') || '-',
+            colors: variants.map((v) => {
+                if (!v) return '';
+                const title = v.productTitle && v.productTitle !== json.productTitle ? v.productTitle : '';
+                return [title, v.color].filter(Boolean).join(' · ');
+            }).filter(Boolean).join(', ') || '-',
             qty: json.quantity,
             unit: json.stockUnit || 'Meter',
             total: json.total,
@@ -101,26 +117,38 @@ function serializeVoucher(row) {
 function invoiceFromVoucher(v) {
     const variants = v.variants || [];
     const rate = toNum(v.purchasePrice);
+    const items = variants.map((r) => {
+        const qty = toNum(r.qty);
+        const lineRate = toNum(r.rate != null ? r.rate : rate);
+        const lineTotal = r.amount != null ? toNum(r.amount) : qty * lineRate;
+        return {
+            productId: r.productId,
+            title: `${r.productTitle || v.productTitle} · ${r.color || ''}`.replace(/ · $/, ''),
+            sku: r.sku || '',
+            quantitySold: qty,
+            sellUnit: r.stockUnit || v.unit,
+            quantityMeters: r.meters,
+            rate: lineRate,
+            total: lineTotal
+        };
+    });
+    const sub = items.reduce((sum, line) => sum + toNum(line.total), 0) || toNum(v.total);
     return {
+        id: v.id,
+        kind: 'stock',
         number: v.billNo,
         customerName: v.supplierName,
-        customerPhone: '',
-        paymentMethod: v.status === 'Unpaid' ? 'Unpaid (Credit)' : (v.payMethod || 'Cash'),
-        subTotal: v.total,
+        customerPhone: v.supplierPhone || '',
+        paymentMethod: v.status || 'Unpaid',
+        amountPaid: toNum(v.amountPaid),
+        subTotal: sub,
         discount: 0,
-        grandTotal: v.total,
+        grandTotal: toNum(v.total) || sub,
         createdAt: v.date,
-        items: variants.map((r) => ({
-            title: `${v.productTitle} · ${r.color}`,
-            quantitySold: r.qty,
-            sellUnit: v.unit,
-            quantityMeters: r.meters,
-            rate,
-            total: toNum(r.qty) * rate
-        })),
+        items,
         stickers: {
             title: v.productTitle,
-            sku: '',
+            sku: (variants[0] && variants[0].sku) || '',
             billNo: v.billNo,
             price: v.retailPrice,
             variants

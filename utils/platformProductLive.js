@@ -1,6 +1,6 @@
 const Product = require('../models/Product');
 const ShopProfile = require('../models/ShopProfile');
-const { mapAdminProduct } = require('./adminProductMap');
+const { mapAdminProduct } = require('./admin/productMap');
 
 async function liveProducts() {
     const [products, profiles] = await Promise.all([

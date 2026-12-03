@@ -3,6 +3,7 @@ const { hashPassword, matchPassword, cleanEmail, cleanPhone, validEmail, validPh
 const { signAuth, setAuthCookie } = require('../utils/authToken');
 const {
     publicVendor,
+    shopkeeperPhotoUrl,
     nextShopkeeperId,
     putChallenge,
     takeChallenge,
@@ -10,6 +11,7 @@ const {
     ensureDefaultVendor
 } = require('../utils/vendorProfile');
 const { ensureVendorShopBound } = require('../utils/vendorShopBind');
+const { snapshotForShop } = require('../utils/subscriptionExpiry');
 const { sendWelcomeEmail, queueEmail } = require('../services/emailService');
 
 const PENDING = 'Pending Admin Approval';
@@ -21,9 +23,16 @@ async function sendVendor(res, vendor, status) {
         role: 'vendor',
         status: vendor.status,
         shopId
-    }, '7d');
+    }, '30d');
     setAuthCookie(res, token);
-    res.status(status || 200).json({ token, user: publicVendor(vendor), shopId });
+    const subscription = await snapshotForShop(shopId).catch(() => null);
+    res.status(status || 200).json({
+        token,
+        user: publicVendor(vendor),
+        shopId,
+        subscription,
+        serverNow: Date.now()
+    });
 }
 
 async function vendorRegister(req, res) {
@@ -89,8 +98,18 @@ async function vendorMe(req, res) {
     try {
         const vendor = await VendorAccount.findByPk(req.auth.sub);
         if (!vendor) return res.status(401).json({ message: 'Sign in as a shopkeeper to continue.' });
-        await ensureVendorShopBound(vendor);
-        return res.status(200).json({ user: publicVendor(vendor), shopId: vendor.shopId });
+        const shopId = await ensureVendorShopBound(vendor);
+        const subscription = await snapshotForShop(shopId || vendor.shopId).catch(() => null);
+        const user = publicVendor(vendor);
+        if (!user.imageUrl) {
+            user.imageUrl = await shopkeeperPhotoUrl(shopId || vendor.shopId);
+        }
+        return res.status(200).json({
+            user,
+            shopId: shopId || vendor.shopId,
+            subscription,
+            serverNow: Date.now()
+        });
     } catch (error) {
         return res.status(401).json({ message: 'Sign in as a shopkeeper to continue.' });
     }

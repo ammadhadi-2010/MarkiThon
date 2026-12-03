@@ -85,7 +85,7 @@ async function reportSend(body) {
 }
 
 document.addEventListener('click', (event) => {
-    const trigger = event.target.closest('[data-report]');
+    const trigger = event.target.closest('.rpt-btn[data-report], [data-report-issue]');
     if (!trigger) return;
     event.preventDefault();
     event.stopPropagation();

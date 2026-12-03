@@ -117,15 +117,14 @@ function sfIsWholesaleMode() {
 
 function storefrontMarkup(shop, categories) {
     const assets = shop.themeAssets || {};
-    const logoSrc = assets.logo || shop.imageUrl;
+    const logoSrc = shop.imageUrl || assets.logo;
     const logo = logoSrc
         ? `<img class="sf-logo" src="${escapeHtml(logoSrc)}" alt="">`
         : '<div class="sf-logo sf-mark">M</div>';
     const socials = storefrontSocialMarkup(shop);
-    const chips = ['All', 'Sale'].concat(categories).map((name) => {
-        const key = name === 'Sale' ? 'sale' : name;
-        return `<button type="button" class="sf-chip${name === 'All' ? ' on' : ''}" data-sfcat="${escapeHtml(key)}">${escapeHtml(name)}</button>`;
-    }).join('');
+    const chips = typeof storefrontFilterChips === 'function'
+        ? storefrontFilterChips(shop, categories)
+        : '';
     const bio = String(shop.shopDescription || '').trim();
     const themeId = shop.themeId || 'standard-retail';
     const wholesale = sfIsWholesaleMode();
@@ -139,7 +138,7 @@ function storefrontMarkup(shop, categories) {
         ${storefrontHeroMarkup(shop, logo, socials)}
         ${modeBanner}
         ${typeof storefrontShowcaseMarkup === 'function' ? storefrontShowcaseMarkup(shop) : ''}
-        <div class="sf-filters" id="sfFilters">${chips}</div>
+        ${chips ? `<div class="sf-filters" id="sfFilters">${chips}</div>` : ''}
         <div id="sfBannerSlot" class="sf-banner-slot" hidden></div>
         <section id="sfGrid" class="sf-grid" aria-label="Products"></section>
         ${bio ? `<div class="sf-foot">${escapeHtml(bio)}</div>` : ''}

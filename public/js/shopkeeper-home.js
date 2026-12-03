@@ -1,0 +1,39 @@
+(function shopkeeperHome() {
+    const path = String(location.pathname || '/');
+    const skip = path === '/app' || path.indexOf('/app/') === 0
+        || path === '/admin' || path.indexOf('/admin') === 0
+        || path.indexOf('/store/') === 0
+        || path.indexOf('/product/') === 0;
+    if (skip) return;
+
+    const token = localStorage.getItem('mtAuthToken:vendor')
+        || localStorage.getItem('mtAuthToken')
+        || '';
+    const headers = {};
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const url = typeof apiUrl === 'function' ? apiUrl('/api/auth/vendor/me') : '/api/auth/vendor/me';
+
+    fetch(url, { credentials: 'include', headers })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data) => {
+            const user = data && data.user;
+            if (!user) return;
+            const active = user.status === 'Active' || user.isApproved === true;
+            if (!active) return;
+            try {
+                localStorage.setItem('vendor', JSON.stringify(user));
+                localStorage.setItem('mtVendorUser', JSON.stringify(user));
+                if (data.token) {
+                    localStorage.setItem('mtAuthToken:vendor', data.token);
+                    localStorage.setItem('mtAuthToken', data.token);
+                }
+                if (data.shopId || user.shopId) {
+                    localStorage.setItem('mtShopId', String(data.shopId || user.shopId));
+                }
+            } catch (error) {
+                /* Ignore quota errors. */
+            }
+            location.replace('/app');
+        })
+        .catch(() => {});
+}());

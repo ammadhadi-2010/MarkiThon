@@ -1,18 +1,17 @@
 const jwt = require('jsonwebtoken');
 const { isProd, cookieDomain } = require('../config/cloudEnv');
-
-const SECRET = process.env.JWT_SECRET || 'markithon_secret';
+const { jwtSecret } = require('./jwtSecret');
 const COOKIE = 'mt_token';
-const MAX_AGE = 60 * 60 * 24 * 7;
+const MAX_AGE = 60 * 60 * 24 * 30;
 
 function signAuth(payload, days) {
-    return jwt.sign(payload, SECRET, { expiresIn: days || '7d' });
+    return jwt.sign(payload, jwtSecret(), { expiresIn: days || '30d' });
 }
 
 function verifyAuth(token) {
     if (!token) return null;
     try {
-        return jwt.verify(token, SECRET);
+        return jwt.verify(token, jwtSecret());
     } catch (error) {
         return null;
     }

@@ -1,0 +1,49 @@
+.mt-pack-lock {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: none;
+    place-items: center;
+    padding: 16px;
+    background: rgba(11, 17, 32, 0.72);
+}
+.mt-pack-lock.is-open { display: grid; }
+.mt-pack-lock-card {
+    width: min(440px, 100%);
+    background: #161f36;
+    color: #e8eefc;
+    border: 1px solid rgba(59, 130, 246, 0.28);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+.mt-pack-lock-tag {
+    display: inline-block;
+    margin: 0 0 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(220, 38, 38, 0.2);
+    color: #fca5a5;
+    font-size: 12px;
+    font-weight: 700;
+}
+.mt-pack-lock-card h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.mt-pack-lock-card p { margin: 0 0 10px; color: #93a0bd; }
+.mt-pack-lock-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.mt-pack-lock-btn, .mt-pack-lock-ghost {
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+.mt-pack-lock-btn { background: #2563eb; color: #fff; }
+.mt-pack-lock-ghost { background: #10182c; color: #93c5fd; }
+@media (max-width: 600px) {
+    .mt-pack-lock { align-items: flex-end; }
+    .mt-pack-lock-card { border-radius: 16px 16px 0 0; }
+    .mt-pack-lock-actions { flex-direction: column; }
+    .mt-pack-lock-btn, .mt-pack-lock-ghost { text-align: center; }
+}

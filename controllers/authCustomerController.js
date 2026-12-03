@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const BuyerAccount = require('../models/BuyerAccount');
 const { hashPassword, matchPassword, cleanEmail, validEmail } = require('../utils/authCrypto');
+const { resolveAccountName } = require('../utils/authName');
 const { signAuth, setAuthCookie } = require('../utils/authToken');
 
 function publicCustomer(row) {
@@ -23,11 +24,10 @@ function sendCustomer(res, buyer, status) {
 
 async function customerRegister(req, res) {
     try {
-        const name = String(req.body.name || '').trim();
         const email = cleanEmail(req.body.email);
         const password = String(req.body.password || '');
-        if (name.length < 2) return res.status(400).json({ message: 'Enter your name.' });
         if (!validEmail(email)) return res.status(400).json({ message: 'Enter a valid email address.' });
+        const name = resolveAccountName(req.body.name, email);
         if (password.length < 6) return res.status(400).json({ message: 'Use a password of at least 6 characters.' });
         const existing = await BuyerAccount.findOne({ where: { email } });
         if (existing) return res.status(409).json({ message: 'An account already exists for this email.' });

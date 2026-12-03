@@ -1,0 +1,140 @@
+.si-form { display: grid; gap: 16px; }
+.si-head-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+.si-lines .si-line-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+#siRows {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+.si-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 40px;
+    gap: 8px;
+    align-items: end;
+    padding: 10px 0 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    background: transparent;
+    box-shadow: none;
+}
+.si-row-body { min-width: 0; }
+.si-row-no {
+    display: grid;
+    place-items: center;
+    min-height: 38px;
+    border-radius: 8px;
+    background: #10182c;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    color: #93c5fd;
+    font-weight: 700;
+    align-self: end;
+}
+.si-row-del {
+    position: static;
+    min-height: 38px;
+    width: 40px;
+    padding: 0;
+    align-self: end;
+}
+.si-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(160px, 0.7fr);
+    gap: 10px;
+    margin-top: 8px;
+}
+.si-sell-side { max-width: 100%; }
+.si-buy-line,
+.si-sell-line {
+    display: grid;
+    gap: 8px;
+    align-items: end;
+}
+.si-buy-line { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.si-sell-line { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.si-buy-line .field,
+.si-sell-line .field { min-width: 0; }
+.si-buy-line label,
+.si-sell-line label {
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.si-row input,
+.si-row select {
+    min-height: 38px;
+    width: 100%;
+}
+.si-form [data-si-nav]:focus,
+.si-form [data-si-nav].si-nav-on {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35);
+    background: #152447;
+}
+.si-sell-line input,
+.si-sell-line select {
+    min-height: 32px;
+    font-size: 12px;
+    padding: 4px 8px;
+}
+.si-row input[type=number]::-webkit-inner-spin-button,
+.si-row input[type=number]::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}
+.si-row input[type=number] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+.si-side-title {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #93c5fd;
+}
+.si-pay-card {
+    width: min(760px, 100%);
+    margin: 0 auto;
+}
+.si-hits { z-index: 4; }
+.recv-proof {
+    min-height: 72px;
+    border: 1px dashed rgba(59, 130, 246, 0.4);
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: rgba(15, 23, 42, 0.45);
+    cursor: pointer;
+    padding: 8px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12px;
+}
+.recv-proof-img { max-height: 72px; max-width: 100%; }
+.si-form input[type=file] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+.si-drop-on { border-color: #60a5fa; background: rgba(37, 99, 235, 0.18); }
+@media (max-width: 1200px) {
+    .si-split { grid-template-columns: 1fr; }
+}
+@media (max-width: 1100px) {
+    .si-head-grid { grid-template-columns: 1fr; }
+    .si-buy-line, .si-sell-line { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+    .si-buy-line, .si-sell-line { grid-template-columns: 1fr 1fr; }
+}

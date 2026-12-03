@@ -77,6 +77,13 @@
     border-color: #60a5fa;
     box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.45);
 }
+.inv-format.has-qr { grid-template-columns: 1fr 1fr auto; }
+button.inv-format-opt {
+    justify-content: center;
+    font-family: inherit;
+    white-space: nowrap;
+}
+button.inv-format-opt[hidden] { display: none !important; }
 .inv-sheet {
     background: #0e1730;
     color: #f4f7ff;
@@ -142,6 +149,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
     flex-shrink: 0;
     position: sticky;
@@ -159,8 +167,16 @@
     text-align: right;
 }
 .bills-wrap .action-drop { z-index: 80; }
-@media (max-width: 640px) {
+.inv-share-box {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%;
+}
+.inv-share-box[hidden] { display: none !important; }
+@media (max-width: 900px) {
     .inv-format { grid-template-columns: 1fr; }
+    .invoice-actions { padding: 10px; }
+    .invoice-actions .primary, .invoice-actions .ghost {
+        min-height: 40px; flex: 1 1 120px;
+    }
 }
 .inv-line-spec {
     display: block;

@@ -30,7 +30,13 @@ const Shop = sequelize.define('Shop', {
   isActive: {
     type: DataTypes.BOOLEAN,
     defaultValue: true
-  }
+  },
+  packageId: { type: DataTypes.INTEGER, allowNull: true },
+  subscriptionPlan: { type: DataTypes.STRING, defaultValue: 'Basic' },
+  subscriptionStartDate: { type: DataTypes.DATE, allowNull: true },
+  subscriptionEndDate: { type: DataTypes.DATE, allowNull: true },
+  subscriptionStatus: { type: DataTypes.STRING, defaultValue: 'active' },
+  renewalStatus: { type: DataTypes.STRING, defaultValue: 'none' }
 }, {
   timestamps: true
 });

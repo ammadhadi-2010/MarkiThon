@@ -1,8 +1,9 @@
-window.MARKITHON_CLOUD = {
-    FRONTEND_URL: 'https://markithon.com',
-    // Same-origin by default. For Vercel + Render split hosting use:
-    // API_URL: 'https://api.markithon.com'
-    API_URL: '',
-    // Optional override; otherwise loaded from GET /api/auth/google-config
-    GOOGLE_CLIENT_ID: ''
-};
+(function bootCloud() {
+    const host = String((typeof location !== 'undefined' && location.hostname) || '');
+    const live = host === 'markithon.com' || host === 'www.markithon.com';
+    window.MARKITHON_CLOUD = {
+        FRONTEND_URL: 'https://markithon.com',
+        API_URL: live ? 'https://api.markithon.com' : '',
+        GOOGLE_CLIENT_ID: ''
+    };
+}());

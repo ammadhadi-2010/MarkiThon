@@ -38,10 +38,20 @@ function readDbConfig() {
     if (!username) missing.push('DB_USER');
     if (!passwordKey) missing.push('DB_PASSWORD (or PGPASSWORD)');
     if (missing.length) {
-        throw new Error('Missing database env: ' + missing.join(', '));
+        console.error('[db] Missing env (API will stay up):', missing.join(', '));
     }
 
-    return { host, port, database, username, password, passwordKey, ssl, fromUrl: false };
+    return {
+        host: host || '127.0.0.1',
+        port,
+        database: database || 'postgres',
+        username: username || 'postgres',
+        password: password || '',
+        passwordKey: passwordKey || 'MISSING',
+        ssl,
+        fromUrl: false,
+        missing
+    };
 }
 
 const db = readDbConfig();

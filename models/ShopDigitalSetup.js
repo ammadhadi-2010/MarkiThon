@@ -26,7 +26,11 @@ const ShopDigitalSetup = sequelize.define('ShopDigitalSetup', {
     heroBanners: { type: DataTypes.JSON, defaultValue: [] },
     shopDescription: { type: DataTypes.TEXT },
     storeThemeId: { type: DataTypes.STRING, defaultValue: 'standard-retail' },
-    themeAssets: { type: DataTypes.JSON, defaultValue: {} }
+    themeAssets: { type: DataTypes.JSON, defaultValue: {} },
+    homeSections: {
+        type: DataTypes.JSON,
+        defaultValue: { featured: true, newArrivals: true, sale: true, categories: true }
+    }
 });
 
 module.exports = ShopDigitalSetup;

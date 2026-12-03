@@ -1,6 +1,5 @@
-const ShopSubscription = require('../models/ShopSubscription');
 const {
-    readPlans,
+    loadPlans,
     writePlans,
     findPlan,
     priceForPlan,
@@ -8,49 +7,40 @@ const {
     cleanPlan
 } = require('../utils/subscriptionPlans');
 const { activeShopId } = require('../utils/shopScope');
+const { loadAndSync, applyTerm, snapshot } = require('../utils/subscriptionExpiry');
 
 async function getOrCreateSub() {
-    const shopId = await activeShopId();
-    let row = await ShopSubscription.findOne({ where: { ShopId: shopId } });
-    if (!row) {
-        const basic = findPlan('Basic');
-        row = await ShopSubscription.create({
-            selectedPackage: basic?.id || 'Basic',
-            monthlyPrice: basic?.monthlyPrice || 0,
-            yearlyPrice: basic?.yearlyPrice || 0,
-            billingCycle: 'monthly',
-            productLimit: basic?.productLimit || 50,
-            orderLimit: basic?.orderLimit || 100,
-            paymentStatus: 'free',
-            ShopId: shopId
-        });
-    }
-    return row;
+    return loadAndSync(await activeShopId());
 }
 
-exports.getPlans = (req, res) => {
+exports.getPlans = async (req, res) => {
     try {
-        const store = readPlans();
+        const store = await loadPlans();
         res.status(200).json(store);
     } catch (error) {
         res.status(500).json({ message: 'Could not load subscription plans.' });
     }
 };
 
-exports.savePlans = (req, res) => {
+exports.savePlans = async (req, res) => {
     try {
         const incoming = Array.isArray(req.body.plans) ? req.body.plans : [];
-        const saved = writePlans({ plans: incoming.map(cleanPlan) });
-        res.status(200).json({ message: 'Subscription plans saved.', ...saved });
+        const saved = await writePlans({ plans: incoming.map(cleanPlan) });
+        res.status(200).json({ message: 'Subscription plans saved to the database.', ...saved });
     } catch (error) {
-        res.status(500).json({ message: 'Could not save subscription plans.' });
+        res.status(500).json({ message: error.message || 'Could not save subscription plans.' });
     }
 };
 
 exports.getShopSubscription = async (req, res) => {
     try {
         const row = await getOrCreateSub();
-        res.status(200).json({ subscription: row, plans: readPlans().plans });
+        res.status(200).json({
+            subscription: row,
+            plans: (await loadPlans()).plans,
+            term: snapshot(row, Date.now()),
+            serverNow: Date.now()
+        });
     } catch (error) {
         res.status(500).json({ message: 'Could not load shop subscription.' });
     }
@@ -76,6 +66,7 @@ exports.subscribeStep4 = async (req, res) => {
         const limits = limitsForShop(plan, row);
         await row.update({
             selectedPackage: plan.id,
+            subscriptionPlan: plan.id,
             monthlyPrice: plan.monthlyPrice,
             yearlyPrice: plan.yearlyPrice,
             billingCycle,
@@ -85,6 +76,7 @@ exports.subscribeStep4 = async (req, res) => {
             transactionReference: trx || null,
             paymentStatus
         });
+        await applyTerm(row, { resetCycle: true, billingCycle, selectedPackage: plan.id });
         res.status(200).json({
             message: paymentStatus === 'pending'
                 ? 'Payment submitted for admin approval.'
@@ -98,7 +90,9 @@ exports.subscribeStep4 = async (req, res) => {
 
 exports.overrideShopLimits = async (req, res) => {
     try {
-        const row = await getOrCreateSub();
+        const shopId = Number((req.body && req.body.shopId) || req.query.shopId);
+        if (!(shopId > 0)) return res.status(400).json({ message: 'A valid shop id is required.' });
+        const row = await loadAndSync(shopId);
         const products = req.body.limitOverrideProducts;
         const orders = req.body.limitOverrideOrders;
         const note = String(req.body.extensionNote || '').trim().slice(0, 500) || null;
@@ -128,6 +122,7 @@ exports.approvePayment = async (req, res) => {
     try {
         const row = await getOrCreateSub();
         await row.update({ paymentStatus: 'active' });
+        await applyTerm(row, { resetCycle: true, billingCycle: row.billingCycle, selectedPackage: row.selectedPackage });
         res.status(200).json({ message: 'Payment approved and plan activated.', subscription: row });
     } catch (error) {
         res.status(500).json({ message: 'Could not approve payment.' });

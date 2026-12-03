@@ -2,6 +2,7 @@ const { requireRole } = require('./authGuard');
 const VendorAccount = require('../models/VendorAccount');
 const { ensureVendorShopBound } = require('../utils/vendorShopBind');
 const { runWithShopContext } = require('../utils/shopScope');
+const { scrubClientShopId } = require('./tenantGuard');
 
 const vendorRole = requireRole('vendor');
 
@@ -30,6 +31,7 @@ function requireVendorShop(req, res, next) {
             req.auth.shopId = shopId;
             req.shopId = shopId;
             req.vendor = vendor;
+            scrubClientShopId(req);
             return runWithShopContext(shopId, 'vendor', () => next());
         } catch (error) {
             return res.status(500).json({ message: 'Could not verify shop ownership.' });

@@ -1,18 +1,12 @@
 {
   "users": [
     {
-      "id": "admin-official",
-      "role": "admin",
-      "name": "Super Admin",
-      "email": "markithon.official@gmail.com",
-      "password": "$2a$10$n6nYV3Vr9o60rnM.PAqQ6u0kaPWvp0qE/gPAn9sX/e3qvoIJ3.NK6"
-    },
-    {
       "id": "admin-1",
       "role": "admin",
       "name": "Super Admin",
       "email": "admin@markithon.com",
-      "password": "$2a$10$h18oLVS6ILUfp4OnoxHZqezcx1Uuh7Fi9vamzUPhVvFILyBcywxDa"
+      "password": "$2a$10$IqQcn2I5KzOvTiSN89BbFOf/3fHX7/VLTCHWz9oh.nrj9bq4a4jGq",
+      "phone": "03317012010"
     }
   ]
 }

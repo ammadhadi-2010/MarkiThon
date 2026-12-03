@@ -13,7 +13,7 @@ function mpNavMarkup(page) {
             <a class="${on('home')}" href="/">Home</a>
             <a href="/#trending">New Arrivals</a>
             <a href="/#trending">Offers</a>
-            <a href="/#categories">Categories</a>
+            <a href="/categories">Categories</a>
             <a href="/#shops">Shops</a>
             <a class="${on('about')}" href="/about">About</a>
             <a class="${on('contact')}" href="/contact">Contact</a>

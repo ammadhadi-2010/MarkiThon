@@ -10,6 +10,7 @@ function billMenuHtml(id, type) {
                 <button type="button" data-bill-act="view" data-id="${id}" data-type="${type}">View Bill</button>
                 <button type="button" data-bill-act="edit" data-id="${id}" data-type="${type}">Edit Bill</button>
                 <button type="button" data-bill-act="print" data-id="${id}" data-type="${type}">Print Receipt</button>
+                <button type="button" data-bill-act="share" data-id="${id}" data-type="${type}">Share Bill</button>
                 <button type="button" data-bill-act="pdf" data-id="${id}" data-type="${type}">Download PDF</button>
                 <button type="button" class="danger" data-bill-act="delete" data-id="${id}" data-type="${type}">Delete / Cancel Order</button>
             </div>
@@ -23,23 +24,42 @@ function moneyInv(value) {
 function formatInvDate(value) {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return '-';
-    return date.toLocaleString('en-GB');
+    const day = date.toLocaleDateString('en-GB');
+    const time = date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    return day + ' ' + time;
 }
 
 async function applyShopHeader() {
     const nameEl = document.getElementById('invShopName');
-    const contactEl = document.getElementById('invShopContact');
+    const phonesEl = document.getElementById('invShopPhones');
+    const addrEl = document.getElementById('invShopAddress');
+    const logoEl = document.getElementById('invShopLogo');
     const shop = document.getElementById('shopName');
     if (shop && nameEl) nameEl.textContent = shop.textContent || 'Ammad Hadi Stor';
     try {
-        const row = await api.get('/api/settings');
+        const row = await api.get('/api/profile');
         if (nameEl) nameEl.textContent = row.shopName || 'Ammad Hadi Stor';
-        const phones = [row.phone, row.whatsappNumber].filter(Boolean);
-        if (contactEl) {
-            contactEl.textContent = [row.address, phones.join(' / ')].filter(Boolean).join('  ·  ');
+        const phones = [row.phoneNumber, row.whatsappNumber]
+            .map((v) => String(v || '').trim())
+            .filter((v, i, all) => v && all.indexOf(v) === i);
+        if (phonesEl) phonesEl.textContent = phones.join('  ·  ');
+        if (addrEl) addrEl.textContent = row.shopAddress || '';
+        const logo = String(row.billLogoUrl || '').trim();
+        if (logoEl) {
+            logoEl.hidden = !logo;
+            if (logo) logoEl.src = logo;
+            else logoEl.removeAttribute('src');
+        }
+        const thanksEl = document.getElementById('invThanks');
+        if (thanksEl) {
+            const shop = row.shopName || 'Ammad Hadi Stor';
+            thanksEl.textContent = String(row.billFooterText || '').trim()
+                || ('Thank you for shopping at ' + shop + '.');
         }
     } catch (error) {
-        if (contactEl) contactEl.textContent = '';
+        if (phonesEl) phonesEl.textContent = '';
+        if (addrEl) addrEl.textContent = '';
+        if (logoEl) logoEl.hidden = true;
     }
 }
 
@@ -129,9 +149,12 @@ async function handleBillAction(act, type, id, event) {
         event.preventDefault();
         event.stopPropagation();
     }
-    if (act === 'view' || act === 'print' || act === 'pdf') {
+    if (act === 'view' || act === 'print' || act === 'pdf' || act === 'share') {
         await openSavedInvoice(type, id);
         if (act === 'pdf') showToast('Choose a format, then Print and pick Save as PDF.');
+        if (act === 'share' && typeof shareCurrentBill === 'function') {
+            await shareCurrentBill();
+        }
         return;
     }
     if (act === 'edit') return editSavedBill(type, id);
@@ -149,13 +172,20 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('invClose').addEventListener('click', handleInvoiceClose);
     document.getElementById('invCloseX')?.addEventListener('click', handleInvoiceClose);
     document.getElementById('invPrint').addEventListener('click', printInvoiceSheet);
-    document.getElementById('invoiceBack').addEventListener('click', (event) => {
+    document.getElementById('invPrintQr')?.addEventListener('click', (event) => {
         event.preventDefault();
-        event.stopPropagation();
-        if (event.target.id === 'invoiceBack') closeInvoice();
+        if (!lastInvoice || lastInvoice.kind !== 'stock') return;
+        if (typeof openRecvQrSlipPicker === 'function') openRecvQrSlipPicker();
+        else showToast('QR slip printer is not ready.');
     });
-    document.querySelector('#invoiceBack .invoice-frame')?.addEventListener('click', (event) => {
-        event.stopPropagation();
+    document.getElementById('invShare')?.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (typeof shareCurrentBill === 'function') {
+            shareCurrentBill().catch((error) => showToast(error.message));
+        } else showToast('Share is not ready.');
+    });
+    document.getElementById('invoiceBack').addEventListener('click', (event) => {
+        if (event.target.id === 'invoiceBack') closeInvoice();
     });
     document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') return;
@@ -163,9 +193,6 @@ document.addEventListener('DOMContentLoaded', () => {
         event.preventDefault();
         event.stopPropagation();
         closeInvoice();
-    });
-    window.addEventListener('popstate', () => {
-        if (invoicePreviewState) closeInvoice();
     });
     if (!invoicePrintBound) {
         invoicePrintBound = true;

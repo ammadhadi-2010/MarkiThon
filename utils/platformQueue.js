@@ -1,5 +1,5 @@
 const VendorAccount = require('../models/VendorAccount');
-const { updateLiveShop, buildLiveShop } = require('./adminShopProfile');
+const { updateLiveShop, buildLiveShop } = require('./admin/shopProfile');
 
 function waitLabel(date) {
     const at = new Date(date).getTime();

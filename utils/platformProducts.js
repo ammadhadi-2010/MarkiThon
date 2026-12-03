@@ -4,7 +4,7 @@ const Product = require('../models/Product');
 const { liveProducts } = require('./platformProductLive');
 
 const flagFile = path.join(__dirname, '../data/platform-product-flags.json');
-const { applyMarketplaceStatus, normStatus, displayStatus } = require('./adminProductMap');
+const { applyMarketplaceStatus, normStatus, displayStatus } = require('./admin/productMap');
 
 const statuses = ['Published', 'Hidden', 'Pending'];
 const tags = ['', 'Featured', 'New', 'Sale'];

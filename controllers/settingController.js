@@ -80,7 +80,8 @@ exports.getStoreApproval = async (req, res) => {
 
 exports.putStoreApproval = async (req, res) => {
     try {
-        const shopId = Number(req.body && req.body.shopId) || 1;
+        const shopId = Number(req.body && req.body.shopId);
+        if (!(shopId > 0)) return res.status(400).json({ message: 'A valid shop id is required.' });
         const [row] = await ShopDigitalSetup.findOrCreate({
             where: { ShopId: shopId },
             defaults: { ShopId: shopId, isApproved: false }

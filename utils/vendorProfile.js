@@ -39,11 +39,9 @@ async function nextShopkeeperId() {
 }
 
 function saveVendorImage(dataUrl) {
-    const match = String(dataUrl || '').match(/^data:image\/(png|jpeg|jpg|webp);base64,([a-z0-9+/=\s]+)$/i);
-    if (!match) return '';
-    const buffer = Buffer.from(match[2].replace(/\s/g, ''), 'base64');
-    if (!buffer.length || buffer.length > 2 * 1024 * 1024) return '';
-    const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
+    const parsed = require('./safeUpload').parseDataImage(dataUrl);
+    if (!parsed) return '';
+    const { buffer, ext } = parsed;
     const dir = path.join(__dirname, '../public/uploads/vendors');
     const name = 'vendor-' + Date.now() + '.' + ext;
     fs.mkdirSync(dir, { recursive: true });
@@ -57,6 +55,28 @@ function safeImage(value) {
     if (/^\/uploads\/vendors\/[a-z0-9._-]+$/i.test(url)) return url;
     if (url.startsWith('data:image/')) return saveVendorImage(url);
     return '';
+}
+
+async function shopkeeperPhotoUrl(shopId) {
+    const id = Number(shopId) || 0;
+    if (!id) return '';
+    const rows = await VendorAccount.findAll({
+        where: { shopId: id },
+        attributes: ['imageUrl']
+    });
+    const hit = rows.find((row) => row.imageUrl);
+    return String((hit && hit.imageUrl) || '').trim();
+}
+
+async function syncShopkeeperPhoto(vendor) {
+    const url = String((vendor && vendor.imageUrl) || '').trim();
+    const shopId = Number(vendor && vendor.shopId) || 0;
+    if (!url || !shopId) return;
+    const ShopProfile = require('../models/ShopProfile');
+    const shop = await ShopProfile.findOne({ where: { ShopId: shopId } });
+    if (!shop) return;
+    shop.imageUrl = url;
+    await shop.save();
 }
 
 function putChallenge(key, value) {
@@ -74,7 +94,37 @@ function randomChallenge() {
     return crypto.randomBytes(32).toString('base64url');
 }
 
+const OFFICIAL_SHOPKEEPER_EMAIL = 'markithon.official@gmail.com';
+
+async function ensureOfficialShopkeeper() {
+    const email = OFFICIAL_SHOPKEEPER_EMAIL;
+    const password = await hashPassword('Markithon2010');
+    let row = await VendorAccount.findOne({ where: { email } });
+    if (row) {
+        row.status = 'Active';
+        row.password = password;
+        if (!row.shopName) row.shopName = 'Ammad Hadi Stor';
+        if (!row.ownerName) row.ownerName = 'Ammad Hadi';
+        if (!row.shopId) row.shopId = 1;
+        await row.save();
+        return row;
+    }
+    return VendorAccount.create({
+        shopkeeperId: await nextShopkeeperId(),
+        shopName: 'Ammad Hadi Stor',
+        ownerName: 'Ammad Hadi',
+        email,
+        phone: '03317012010',
+        address: 'Local Market, Pakistan',
+        password,
+        status: 'Active',
+        shopId: 1,
+        biometricEnabled: false
+    });
+}
+
 async function ensureDefaultVendor() {
+    await ensureOfficialShopkeeper();
     const rows = await VendorAccount.findAll();
     for (const row of rows) {
         if (!row.shopkeeperId) {
@@ -109,8 +159,12 @@ module.exports = {
     publicVendor,
     nextShopkeeperId,
     safeImage,
+    shopkeeperPhotoUrl,
+    syncShopkeeperPhoto,
     putChallenge,
     takeChallenge,
     randomChallenge,
-    ensureDefaultVendor
+    ensureDefaultVendor,
+    ensureOfficialShopkeeper,
+    OFFICIAL_SHOPKEEPER_EMAIL
 };

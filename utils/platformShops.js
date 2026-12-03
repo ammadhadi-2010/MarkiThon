@@ -1,7 +1,10 @@
 const VendorAccount = require('../models/VendorAccount');
 const Product = require('../models/Product');
 const StoreOrder = require('../models/StoreOrder');
-const { buildLiveShop, updateLiveShop } = require('./adminShopProfile');
+const RetailBill = require('../models/RetailBill');
+const WholesaleOrder = require('../models/WholesaleOrder');
+const Staff = require('../models/Staff');
+const { buildLiveShop, updateLiveShop } = require('./admin/shopProfile');
 const { hashPassword } = require('./authCrypto');
 const { nextShopkeeperId } = require('./vendorProfile');
 
@@ -52,6 +55,7 @@ function vendorToShop(vendor) {
     const row = vendor.toJSON ? vendor.toJSON() : vendor;
     return {
         id: row.id,
+        shopId: row.shopId || 0,
         name: row.shopName,
         owner: row.ownerName,
         phone: row.phone || '',
@@ -73,7 +77,7 @@ function cleanShop(body) {
         ? (body.package === 'Standard' ? 'Basic' : body.package) : 'Basic';
     const months = Math.min(24, Math.max(1, Number(body && body.months) || 3));
     const status = ['Active', 'Pending', 'Suspended'].includes(body && body.status)
-        ? body.status : 'Pending';
+        ? body.status : 'Active';
     if (name.length < 2 || owner.length < 2 || phone.length < 7) return null;
     return { name, owner, phone, package: pack, months, status };
 }
@@ -85,7 +89,8 @@ async function listManagedShops() {
     ]);
     const rows = vendors.map(vendorToShop);
     if (!live) return rows;
-    const match = rows.find((row) => row.name === live.name || row.id === live.id);
+    const match = rows.find((row) => row.id === live.id || (live.shopId && row.shopId === live.shopId)
+        || row.name === live.name);
     if (!match) return [{ ...live, id: live.id || 'live-shop' }, ...rows];
     return rows.map((row) => (row.id === match.id
         ? {
@@ -113,7 +118,7 @@ async function createManagedShop(body) {
         phone: next.phone,
         address: String((body && body.address) || 'Address pending').trim() || 'Address pending',
         password: await hashPassword(String((body && body.password) || 'ChangeMe@123')),
-        status: 'Pending Admin Approval'
+        status: vendorStatusFromShop(next.status)
     });
     return vendorToShop(vendor);
 }
@@ -159,29 +164,51 @@ async function findManagedShop(id) {
     if (id === 'live-shop') {
         const live = await buildLiveShop();
         if (!live) return null;
-        const metrics = await shopMetrics(true);
-        return { shop: live, metrics };
+        return { shop: live, metrics: await shopMetrics(live.shopId) };
     }
-    const shop = (await listManagedShops()).find((row) => String(row.id) === String(id));
-    if (!shop) return null;
-    const live = await buildLiveShop(id);
-    const tracked = Boolean(live && (live.name === shop.name || live.id === shop.id));
-    return { shop, metrics: await shopMetrics(tracked) };
+    const vendor = await VendorAccount.findByPk(id);
+    if (!vendor) return null;
+    const shop = await buildLiveShop(vendor.id);
+    if (!shop) {
+        const fallback = vendorToShop(vendor);
+        return { shop: fallback, metrics: await shopMetrics(vendor.shopId) };
+    }
+    return { shop, metrics: await shopMetrics(shop.shopId || vendor.shopId) };
 }
 
-async function shopMetrics(tracked) {
-    const metrics = { tracked: false, products: 0, orders: 0, sales: 0 };
-    if (!tracked) return metrics;
-    const where = { ShopId: 1 };
-    const [products, orders, sales] = await Promise.all([
+async function shopMetrics(shopId) {
+    const metrics = {
+        tracked: false,
+        products: 0,
+        orders: 0,
+        sales: 0,
+        retailBills: 0,
+        wholesaleOrders: 0,
+        staff: 0,
+        lowStock: 0
+    };
+    const id = Number(shopId);
+    if (!id) return metrics;
+    const where = { ShopId: id };
+    const [products, storeOrders, storeSales, retail, wholesale, retailSales, wholesaleSales, staff, catalog] = await Promise.all([
         Product.count({ where }),
         StoreOrder.count({ where }),
-        StoreOrder.sum('total', { where })
+        StoreOrder.sum('total', { where }),
+        RetailBill.count({ where }),
+        WholesaleOrder.count({ where }),
+        RetailBill.sum('grandTotal', { where }),
+        WholesaleOrder.sum('grandTotal', { where }),
+        Staff.count({ where }),
+        Product.findAll({ where, attributes: ['stockMeters', 'minWholesaleQty'], raw: true })
     ]);
     metrics.tracked = true;
     metrics.products = products;
-    metrics.orders = orders;
-    metrics.sales = Number(sales) || 0;
+    metrics.orders = storeOrders;
+    metrics.retailBills = retail;
+    metrics.wholesaleOrders = wholesale;
+    metrics.staff = staff;
+    metrics.sales = Number(storeSales || 0) + Number(retailSales || 0) + Number(wholesaleSales || 0);
+    metrics.lowStock = catalog.filter((row) => Number(row.stockMeters || 0) <= Math.max(Number(row.minWholesaleQty || 0), 1)).length;
     return metrics;
 }
 

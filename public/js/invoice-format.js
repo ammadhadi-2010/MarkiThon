@@ -16,6 +16,8 @@ function applyInvFormat(mode) {
     document.querySelectorAll('input[name="invPrintFormat"]').forEach((el) => {
         el.checked = el.value === value;
     });
+    const sheet = document.getElementById('printable-receipt');
+    if (sheet) sheet.hidden = false;
     try { localStorage.setItem(INV_FORMAT_KEY, value); } catch (error) { /* ignore */ }
 }
 

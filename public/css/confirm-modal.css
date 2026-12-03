@@ -21,6 +21,11 @@
     cursor: pointer;
     box-shadow: 0 8px 18px rgba(185, 28, 28, 0.28);
 }
+.confirm-del-yes.confirm-save-yes {
+    background: linear-gradient(90deg, #2563eb, #1d4ed8);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+}
+#confirmDelText { white-space: pre-line; }
 #confirmDel.modal-back {
     z-index: 80;
 }

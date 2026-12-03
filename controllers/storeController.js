@@ -9,6 +9,8 @@ const { navCategories } = require('../utils/shopCatalog');
 const { activeShopId } = require('../utils/shopScope');
 const { dedupeProducts } = require('../utils/productDedupe');
 const { resolveStorePrice } = require('../utils/storePrice');
+const { packHomeSections } = require('../utils/storeHomeSections');
+const { shopkeeperPhotoUrl } = require('../utils/vendorProfile');
 
 function shopSlug(name) {
     return String(name || 'Ammad Hadi Stor').toLowerCase().replace(/[^a-z0-9]+/g, '') || 'ammadhadistor';
@@ -21,7 +23,7 @@ function shopPayload(profile, digital) {
     return {
         shopName: p.shopName || 'Ammad Hadi Stor',
         slug: shopSlug(p.shopName),
-        imageUrl: theme.assets.logo || p.imageUrl || null,
+        imageUrl: p.imageUrl || theme.assets.logo || null,
         shopAddress: p.shopAddress || '',
         marketName: p.marketName || '',
         phoneNumber: p.phoneNumber || d.whatsappNumber || '',
@@ -39,7 +41,8 @@ function shopPayload(profile, digital) {
         shopDescription: String(d.shopDescription || ''),
         isApproved: Boolean(d.isApproved),
         themeId: theme.themeId,
-        themeAssets: theme.assets
+        themeAssets: theme.assets,
+        homeSections: packHomeSections(d.homeSections)
     };
 }
 
@@ -55,19 +58,27 @@ exports.catalog = async (req, res) => {
     }
 };
 
+async function findProfileBySlug(asked) {
+    const want = String(asked || '').toLowerCase();
+    const profiles = await ShopProfile.findAll();
+    const match = profiles.find((row) => shopSlug(row.shopName) === want);
+    if (match) return match;
+    if (want === 'ammadhadistor') {
+        return profiles.find((row) => shopSlug(row.shopName) === 'ammadhadistor')
+            || profiles[0]
+            || null;
+    }
+    return null;
+}
+
 exports.publicShop = async (req, res) => {
     try {
-        const profile = await ShopProfile.findOne({ where: { ShopId: 1 } });
+        const profile = await findProfileBySlug(req.params.shopSlug);
         if (!profile) return res.status(404).json({ message: 'Shop not found.' });
-        const slug = shopSlug(profile.shopName);
-        const asked = String(req.params.shopSlug || '').toLowerCase();
-        if (asked !== slug && asked !== 'ammadhadistor') {
-            return res.status(404).json({ message: 'Shop not found.' });
-        }
-        const digital = await ShopDigitalSetup.findOne({ where: { ShopId: 1 } });
+        const digital = await ShopDigitalSetup.findOne({ where: { ShopId: profile.ShopId } });
         const products = await Product.findAll({
             where: {
-                ShopId: profile.ShopId || 1,
+                ShopId: profile.ShopId,
                 storePublished: { [Op.not]: false }
             },
             order: [['storeSortOrder', 'ASC'], ['title', 'ASC']]
@@ -105,8 +116,11 @@ exports.publicShop = async (req, res) => {
                 };
             });
         const unique = dedupeProducts(listed);
+        const shop = shopPayload(profile, digital);
+        const photo = await shopkeeperPhotoUrl(profile.ShopId);
+        if (photo) shop.imageUrl = photo;
         res.status(200).json({
-            shop: shopPayload(profile, digital),
+            shop,
             products: unique,
             navCategories: navCategories(profile.shopType, profile.productTypes, unique)
         });

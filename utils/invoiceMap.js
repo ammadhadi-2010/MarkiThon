@@ -23,6 +23,10 @@ function mapItems(items) {
             quantityMeters: item.quantityMeters,
             quantitySold: item.quantitySold,
             sellUnit: item.sellUnit,
+            color: item.color || '',
+            design: item.design || '',
+            size: item.size || '',
+            sizeVariant: item.size || '',
             rate: item.rate,
             total: item.total,
             category: product.category || '',
@@ -47,6 +51,7 @@ function asInvoice(row, channel) {
     const json = row.toJSON ? row.toJSON() : row;
     return {
         id: json.id,
+        shopId: json.ShopId,
         channel,
         number: json.billNumber || json.orderNumber,
         customerName: json.customerName,
@@ -54,6 +59,7 @@ function asInvoice(row, channel) {
         subTotal: json.subTotal,
         discount: json.discount,
         grandTotal: json.grandTotal,
+        amountPaid: json.amountPaid,
         paymentMethod: json.paymentMethod,
         notes: json.notes || '',
         createdAt: json.createdAt,

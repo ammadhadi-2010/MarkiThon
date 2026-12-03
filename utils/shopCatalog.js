@@ -1,4 +1,5 @@
 const { catalogForType, resolveShopType } = require('./shopTypeCatalog');
+const { mergeCrockeryMains } = require('./crockeryCatalog');
 
 const DEFAULT_CATEGORIES = [
     'General',
@@ -25,7 +26,7 @@ function categoryLabel(product) {
 
 function adminTreeNames(shopType) {
     try {
-        const { listCategories } = require('./adminCategories');
+        const { listCategories } = require('./admin/categories');
         const group = listCategories().find((row) => row.shopType === resolveShopType(shopType));
         if (!group) return [];
         const names = [];
@@ -47,17 +48,19 @@ function categoriesForShop(shopType, productTypes) {
     };
     catalogForType(resolveShopType(shopType)).categories.forEach(add);
     adminTreeNames(shopType).forEach(add);
+    adminTreeNames('Crockery').forEach(add);
+    mergeCrockeryMains(shopType, []).forEach(add);
     (Array.isArray(productTypes) ? productTypes : []).forEach(add);
     return names;
 }
 
 function navCategories(shopType, productTypes, products) {
-    const ordered = categoriesForShop(shopType, productTypes);
-    (products || []).forEach((product) => {
-        const name = String((product && product.category) || '').trim();
-        if (name && !ordered.includes(name)) ordered.push(name);
+    const names = [];
+    (Array.isArray(productTypes) ? productTypes : []).forEach((name) => {
+        const value = String(name || '').trim();
+        if (value && !names.includes(value)) names.push(value);
     });
-    return ordered;
+    return names;
 }
 
 function shopCategories(products) {

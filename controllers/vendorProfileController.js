@@ -1,10 +1,29 @@
 const VendorAccount = require('../models/VendorAccount');
+const ShopProfile = require('../models/ShopProfile');
 const { cleanPhone, validPhone } = require('../utils/authCrypto');
 const {
     publicVendor,
     safeImage,
-    ensureDefaultVendor
+    ensureDefaultVendor,
+    syncShopkeeperPhoto,
+    shopkeeperPhotoUrl
 } = require('../utils/vendorProfile');
+const { crockeryProfileBlock } = require('../utils/crockeryCatalog');
+
+async function presentVendor(vendor) {
+    const base = publicVendor(vendor);
+    const shopId = Number(vendor.shopId) || 1;
+    if (!base.imageUrl) base.imageUrl = await shopkeeperPhotoUrl(shopId);
+    const shop = await ShopProfile.findOne({ where: { ShopId: shopId } });
+    const productTypes = Array.isArray(shop && shop.productTypes) ? shop.productTypes : [];
+    return {
+        ...base,
+        shopType: (shop && shop.shopType) || '',
+        businessType: (shop && shop.businessType) || '',
+        productTypes,
+        crockery: crockeryProfileBlock(productTypes)
+    };
+}
 
 async function loadVendor(req) {
     await ensureDefaultVendor();
@@ -15,7 +34,7 @@ async function getProfile(req, res) {
     try {
         const vendor = await loadVendor(req);
         if (!vendor) return res.status(401).json({ message: 'Sign in as a shopkeeper to continue.' });
-        return res.status(200).json({ profile: publicVendor(vendor) });
+        return res.status(200).json({ profile: await presentVendor(vendor) });
     } catch (error) {
         return res.status(500).json({ message: 'Could not load the shopkeeper profile.' });
     }
@@ -25,10 +44,10 @@ async function saveProfile(req, res) {
     try {
         const vendor = await loadVendor(req);
         if (!vendor) return res.status(401).json({ message: 'Sign in as a shopkeeper to continue.' });
-        const ownerName = String(req.body.ownerName || '').trim();
-        const shopName = String(req.body.shopName || '').trim();
-        const phone = cleanPhone(req.body.phone);
-        const address = String(req.body.address || '').trim();
+        const ownerName = String(req.body.ownerName || vendor.ownerName || '').trim();
+        const shopName = String(req.body.shopName || vendor.shopName || '').trim();
+        const phone = cleanPhone(req.body.phone || vendor.phone);
+        const address = String(req.body.address || vendor.address || '').trim();
         if (ownerName.length < 2) return res.status(400).json({ message: 'Enter your full name.' });
         if (shopName.length < 2) return res.status(400).json({ message: 'Enter the store name.' });
         if (!validPhone(phone)) return res.status(400).json({ message: 'Enter a valid phone number.' });
@@ -45,7 +64,8 @@ async function saveProfile(req, res) {
             if (image) vendor.imageUrl = image;
         }
         await vendor.save();
-        return res.status(200).json({ message: 'Profile updated.', profile: publicVendor(vendor) });
+        await syncShopkeeperPhoto(vendor);
+        return res.status(200).json({ message: 'Profile updated.', profile: await presentVendor(vendor) });
     } catch (error) {
         return res.status(500).json({ message: 'Could not save the shopkeeper profile.' });
     }

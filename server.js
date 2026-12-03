@@ -1,6 +1,5 @@
 const path = require('path');
 const express = require('express');
-const cors = require('cors');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const sequelize = require('./config/database');
@@ -10,6 +9,9 @@ require('./models/Supplier');
 require('./models/SupplierLedger');
 require('./models/StockHistory');
 require('./models/StockVoucher');
+require('./models/ReturnVoucher');
+require('./models/ReturnVoucherItem');
+require('./models/ReturnSetting');
 require('./models/WholesaleOrder');
 require('./models/WholesaleOrderItem');
 require('./models/Wholesaler');
@@ -32,22 +34,36 @@ require('./models/CatalogTerm');
 require('./models/BuyerAccount');
 require('./models/VendorAccount');
 require('./models/PlatformCategoryStore');
+require('./models/PlatformPolicy');
+require('./models/PolicyVersionHistory');
+require('./models/PolicyConsentLog');
+require('./models/SupportTicket');
+require('./models/BroadcastGroup');
+require('./models/BroadcastGroupMember');
+require('./models/BroadcastLog');
+require('./models/broadcastRelations');
+require('./models/ExploreCategory');
+require('./models/SubscriptionPackage');
+require('./models/SubscriptionHistory');
+require('./models/subscriptionRelations');
+require('./models/subscription/SubscriptionPlan');
 
-const productRoutes = require('./routes/productRoutes');
-const saleRoutes = require('./routes/saleRoutes');
+const productRoutes = require('./routes/inventory/productRoutes');
+const saleRoutes = require('./routes/billing/saleRoutes');
 const ledgerRoutes = require('./routes/ledgerRoutes');
 const supplierRoutes = require('./routes/supplierRoutes');
-const wholesaleRoutes = require('./routes/wholesaleRoutes');
+const wholesaleRoutes = require('./routes/wholesale/wholesaleRoutes');
 const wholesalerRoutes = require('./routes/wholesalerRoutes');
-const retailRoutes = require('./routes/retailRoutes');
-const stockRoutes = require('./routes/stockRoutes');
-const reportRoutes = require('./routes/reportRoutes');
-const salesReportRoutes = require('./routes/salesReportRoutes');
+const retailRoutes = require('./routes/billing/retailRoutes');
+const stockRoutes = require('./routes/stock/stockRoutes');
+const returnRoutes = require('./routes/returns/returnRoutes');
+const reportRoutes = require('./routes/reports');
+const salesReportRoutes = require('./routes/reports/sales');
 const settingRoutes = require('./routes/settingRoutes');
 const expenseRoutes = require('./routes/expenseRoutes');
 const storeRoutes = require('./routes/storeRoutes');
 const onlineStoreApiRoutes = require('./routes/onlineStoreApiRoutes');
-const billRoutes = require('./routes/billRoutes');
+const billRoutes = require('./routes/billing/billRoutes');
 const onboardingRoutes = require('./routes/onboardingRoutes');
 const profileRoutes = require('./routes/profileRoutes');
 const catalogRoutes = require('./routes/catalogRoutes');
@@ -55,31 +71,34 @@ const publicStoreRoutes = require('./routes/publicStoreRoutes');
 const buyerRoutes = require('./routes/buyerRoutes');
 const roleAuthRoutes = require('./routes/roleAuthRoutes');
 const vendorRoutes = require('./routes/vendorRoutes');
-const platformRoutes = require('./routes/platformRoutes');
-const adminRoutes = require('./routes/adminRoutes');
+const platformRoutes = require('./routes/admin/platform');
+const adminRoutes = require('./routes/admin');
+const policyRoutes = require('./routes/policyRoutes');
 const subscriptionRoutes = require('./routes/subscriptionRoutes');
+const adminSubscriptionRoutes = require('./routes/adminSubscriptionRoutes');
 const supportRoutes = require('./routes/supportRoutes');
-const { listVouchers, getVoucher } = require('./controllers/voucherList');
+const { listVouchers, getVoucher } = require('./controllers/stock/voucherList');
 const { markDbReady, markDbDown } = require('./config/dbState');
-const { corsOptions } = require('./config/corsApp');
-const { FRONTEND_URL, API_URL, isProd } = require('./config/cloudEnv');
+const { publicRouter: explorePublicRoutes, adminRouter: exploreAdminRoutes } = require('./routes/exploreCategoryRoutes');
+const { FRONTEND_URL, API_URL } = require('./config/cloudEnv');
+const { applySecurity } = require('./middleware/securityMiddleware');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 
-if (isProd) app.set('trust proxy', 1);
-app.use(cors(corsOptions()));
-app.use(express.json({ limit: '8mb' }));
+applySecurity(app);
 app.get('/api/health', (req, res) => {
     res.status(200).json({
         ok: true,
         engine: 'postgres',
+        db: require('./config/dbState').isDbReady(),
         frontend: FRONTEND_URL,
         api: API_URL
     });
 });
 app.use(express.static('public', { index: false }));
 app.use('/api/products', stockRoutes);
+app.use('/api/stock', stockRoutes);
 app.use('/api/products', productRoutes);
 app.get('/api/stock-receipts', listVouchers);
 app.get('/api/stock-receipts/:id', getVoucher);
@@ -89,6 +108,7 @@ app.use('/api/suppliers', supplierRoutes);
 app.use('/api/wholesale', wholesaleRoutes);
 app.use('/api/wholesalers', wholesalerRoutes);
 app.use('/api/retail', retailRoutes);
+app.use('/api/returns', returnRoutes);
 app.use('/api/reports/sales', salesReportRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/settings', settingRoutes);
@@ -105,8 +125,12 @@ app.use('/api/buyers', buyerRoutes);
 app.use('/api/auth', roleAuthRoutes);
 app.use('/api/vendor', vendorRoutes);
 app.use('/api/platform', platformRoutes);
+app.use('/api/explore-categories', explorePublicRoutes);
+app.use('/api/admin/explore-categories', exploreAdminRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/policies', policyRoutes);
 app.use('/api/subscription', subscriptionRoutes);
+app.use('/api/admin/subscriptions', adminSubscriptionRoutes);
 app.use('/api/support', supportRoutes);
 app.use(publicStoreRoutes);
 
@@ -115,6 +139,14 @@ async function connectDatabase() {
     while (true) {
         try {
             await sequelize.authenticate();
+            try {
+                const { ensureReturnHistoryType } = require('./utils/ensureReturnHistoryType');
+                await ensureReturnHistoryType(sequelize);
+                const { ensureBreakageHistoryType } = require('./utils/ensureBreakageHistoryType');
+                await ensureBreakageHistoryType(sequelize);
+            } catch (enumError) {
+                console.warn('[db] Stock history type skipped:', enumError.message);
+            }
             await sequelize.sync({ alter: true });
             try {
                 const { purgeDemoMarketplace } = require('./utils/purgeDemoMarketplace');
@@ -126,10 +158,38 @@ async function connectDatabase() {
                 console.warn('[db] Demo marketplace cleanup skipped:', purgeError.message);
             }
             try {
-                const { initCategoryStore } = require('./utils/adminCategoryStore');
+                const { initCategoryStore } = require('./utils/admin/categoryStore');
                 await initCategoryStore();
+                const { seedCrockeryCatalog } = require('./utils/crockerySeeder');
+                await seedCrockeryCatalog();
             } catch (catError) {
                 console.warn('[categories] Store init skipped:', catError.message);
+            }
+            try {
+                const { seedPlatformPolicies } = require('./utils/policySeeder');
+                await seedPlatformPolicies();
+            } catch (policyError) {
+                console.warn('[policies] Seed skipped:', policyError.message);
+            }
+            try {
+                const { seedSupportTickets } = require('./utils/ticketSeeder');
+                await seedSupportTickets();
+            } catch (ticketError) {
+                console.warn('[tickets] Seed skipped:', ticketError.message);
+            }
+            try {
+                const { seedExploreCategories } = require('./utils/exploreCategorySeeder');
+                await seedExploreCategories();
+            } catch (exploreError) {
+                console.warn('[explore] Seed skipped:', exploreError.message);
+            }
+            try {
+                const { seedPackages } = require('./utils/adminSubscription');
+                await seedPackages();
+                const { seedPlans } = require('./utils/subscriptionPlans');
+                await seedPlans();
+            } catch (packError) {
+                console.warn('[subscriptions] Seed skipped:', packError.message);
             }
             markDbReady();
             console.log('PostgreSQL connection and models synced');

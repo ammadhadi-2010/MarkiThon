@@ -12,10 +12,19 @@ function applyShopProfile(row) {
     if (owner && label) owner.textContent = label;
     const role = document.querySelector('.profile span');
     if (role) role.textContent = 'Shopkeeper';
-    if (typeof topbarPaintAvatar === 'function') topbarPaintAvatar(row);
-    else {
+    const url = String(row.imageUrl || row.avatarUrl || row.avatar || row.profileImage || '').trim();
+    const hasPhotoField = row.imageUrl !== undefined
+        || row.avatarUrl !== undefined
+        || row.avatar !== undefined
+        || row.profileImage !== undefined;
+    const keepPhoto = !url && !hasPhotoField
+        && document.querySelector('#topProfile .avatar img, .profile .avatar img');
+    if (keepPhoto) {
+        /* Keep the shopkeeper photo already shown in the top bar. */
+    } else if (typeof topbarPaintAvatar === 'function') {
+        topbarPaintAvatar(row);
+    } else {
         const avatar = document.querySelector('.profile .avatar');
-        const url = String(row.imageUrl || row.avatarUrl || row.avatar || row.profileImage || '').trim();
         if (avatar && url) {
             avatar.innerHTML = `<img class="avatar-img" src="${url.replace(/"/g, '&quot;')}" alt="">`;
         } else if (avatar && label) {

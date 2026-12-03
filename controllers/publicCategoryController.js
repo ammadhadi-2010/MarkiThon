@@ -1,11 +1,23 @@
 const ShopProfile = require('../models/ShopProfile');
 const CatalogTerm = require('../models/CatalogTerm');
-const { listCategories } = require('../utils/adminCategories');
+const { listCategories } = require('../utils/admin/categories');
 const { resolveShopType } = require('../utils/shopTypeCatalog');
 const { activeShopId } = require('../utils/shopScope');
+const { CROCKERY_SECTION } = require('../utils/crockeryCatalog');
 
 function sameName(left, right) {
     return String(left || '').trim().toLowerCase() === String(right || '').trim().toLowerCase();
+}
+
+function mainsForShopType(shopType) {
+    const all = listCategories();
+    const group = all.find((row) => row.shopType === shopType);
+    const crockery = all.find((row) => row.shopType === CROCKERY_SECTION);
+    const cats = ((group && group.categories) || []).slice();
+    ((crockery && crockery.categories) || []).forEach((cat) => {
+        if (!cats.some((row) => sameName(row.name, cat.name))) cats.push(cat);
+    });
+    return cats;
 }
 
 async function shopTypeFromRequest(req) {
@@ -18,8 +30,7 @@ async function shopTypeFromRequest(req) {
 exports.listByShopType = async (req, res) => {
     try {
         const shopType = await shopTypeFromRequest(req);
-        const group = listCategories().find((row) => row.shopType === shopType);
-        const categories = (group && group.categories) || [];
+        const categories = mainsForShopType(shopType);
         res.status(200).json({
             shopType,
             categories: categories.map((row) => ({
@@ -39,8 +50,7 @@ exports.listSubcategories = async (req, res) => {
     try {
         const shopType = await shopTypeFromRequest(req);
         const parent = String(req.query.parent || req.query.category || '').trim();
-        const group = listCategories().find((row) => row.shopType === shopType);
-        const mains = (group && group.categories) || [];
+        const mains = mainsForShopType(shopType);
         const shopId = await activeShopId();
         const profile = await ShopProfile.findOne({ where: { ShopId: shopId } });
         const terms = await CatalogTerm.findAll({

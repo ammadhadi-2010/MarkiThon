@@ -10,19 +10,23 @@
     <link rel="apple-touch-icon" href="/logo192.png">
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/css/pwa-install.css?v=pwa2">
-    <link rel="stylesheet" href="/css/theme.css?v=logo1">
+    <link rel="stylesheet" href="/css/theme.css?v=nav1">
     <link rel="stylesheet" href="/css/report-issue.css?v=ord1">
     <link rel="stylesheet" href="/css/components.css?v=menu2_force">
-    <link rel="stylesheet" href="/css/confirm-modal.css?v=87">
+    <link rel="stylesheet" href="/css/confirm-modal.css?v=save1">
     <link rel="stylesheet" href="/css/suppliers.css">
-    <link rel="stylesheet" href="/css/inventory.css?v=unitsize1">
-    <link rel="stylesheet" href="/css/inventory-sizes.css?v=sizemode1">
-    <link rel="stylesheet" href="/css/wholesale.css">
+    <link rel="stylesheet" href="/css/inventory/inventory.css?v=crock1">
+    <link rel="stylesheet" href="/css/inventory/sizes.css?v=fold1">
+    <link rel="stylesheet" href="/css/wholesale/orders.css?v=ws2">
     <link rel="stylesheet" href="/css/wholesalers.css">
-    <link rel="stylesheet" href="/css/retail.css?v=62">
-    <link rel="stylesheet" href="/css/stock.css?v=63">
-    <link rel="stylesheet" href="/css/reports.css?v=55">
-    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/billing/retail.css?v=fold1">
+    <link rel="stylesheet" href="/css/billing/bill.css?v=fold1">
+    <link rel="stylesheet" href="/css/returns/returns.css?v=ret1">
+    <link rel="stylesheet" href="/css/stock/stock.css?v=fold1">
+    <link rel="stylesheet" href="/css/stock/stock-in.css?v=fold1">
+    <link rel="stylesheet" href="/css/reports/reports.css?v=fold1">
+    <link rel="stylesheet" href="/css/dashboard/dashboard.css?v=home2">
+    <link rel="stylesheet" href="/css/dashboard/home.css?v=home4">
     <link rel="stylesheet" href="/css/expenses.css">
     <link rel="stylesheet" href="/css/store.css?v=95">
     <link rel="stylesheet" href="/css/store-banner.css?v=90">
@@ -46,17 +50,22 @@
     <link rel="stylesheet" href="/css/store-policy.css?v=story1">
     <link rel="stylesheet" href="/css/store-edit-media.css?v=83">
     <link rel="stylesheet" href="/css/store-edit-stickers.css?v=87">
-    <link rel="stylesheet" href="/css/invoice.css?v=57">
-    <link rel="stylesheet" href="/css/invoice-a4.css">
+    <link rel="stylesheet" href="/css/invoice.css?v=siqr1">
+    <link rel="stylesheet" href="/css/product-qr-slips.css?v=sis1">
+    <link rel="stylesheet" href="/css/invoice-slip.css?v=si13">
+    <link rel="stylesheet" href="/css/invoice-a4.css?v=si13">
     <link rel="stylesheet" href="/css/invoice-print.css">
-    <link rel="stylesheet" href="/css/onboarding.css?v=shoptype1">
-    <link rel="stylesheet" href="/css/onboarding-hero.css?v=93">
-    <link rel="stylesheet" href="/css/onboarding-step4.css">
-    <link rel="stylesheet" href="/css/onboarding-step5.css?v=sub1">
-    <link rel="stylesheet" href="/css/onboarding-step6.css?v=pweye1">
-    <link rel="stylesheet" href="/css/onboarding-step7.css?v=qrclean1">
+    <link rel="stylesheet" href="/css/profile/vendor-profile.css?v=prof1">
+    <link rel="stylesheet" href="/css/profile/onboarding.css?v=bill1">
+    <link rel="stylesheet" href="/css/profile/onboarding-hero.css?v=prof1">
+    <link rel="stylesheet" href="/css/profile/onboarding-step4.css?v=prof1">
+    <link rel="stylesheet" href="/css/profile/onboarding-step5.css?v=prof1">
+    <link rel="stylesheet" href="/css/profile/onboarding-step6.css?v=prof1">
+    <link rel="stylesheet" href="/css/profile/onboarding-step7.css?v=prof1">
     <link rel="stylesheet" href="/css/offline.css">
+    <link rel="stylesheet" href="/css/subscription-guard.css?v=subexp1">
     <link rel="stylesheet" href="/css/password-toggle.css?v=pweye1">
+    <link rel="stylesheet" href="/css/app-nav.css?v=nav1">
 </head>
 <body>
 <div class="overlay" id="overlay"></div>
@@ -93,6 +102,7 @@
         <div id="invQuickActions" class="inv-quick" hidden>
             <button type="button" class="inv-quick-btn" data-invquick="product">+ Add Product</button>
             <button type="button" class="inv-quick-btn" data-invquick="category">+ Add Category</button>
+            <button type="button" class="inv-quick-btn" data-invquick="design">+ Add Design</button>
             <button type="button" class="inv-quick-btn" data-invquick="wholesaler">+ Add Wholesaler</button>
             <button type="button" class="inv-quick-btn" data-invquick="supplier">+ Add Supplier</button>
         </div>
@@ -103,8 +113,10 @@
         <section id="view-categories" class="view"></section>
         <section id="view-brands" class="view"></section>
         <section id="view-colors" class="view"></section>
+        <section id="view-designs" class="view"></section>
 
         <section id="view-billing" class="view"></section>
+        <section id="view-returns" class="view" data-label="Returns"></section>
 
         <section id="view-wholesalers" class="view"></section>
 
@@ -120,18 +132,21 @@
     </main>
 </div>
 <div id="toast" class="toast"></div>
-<script src="/js/cloud-config.js?v=cloud1"></script>
+<script src="/js/cloud-config.js?v=apihost1"></script>
 <script src="/js/api-base.js?v=cloud1"></script>
+<script src="/js/subscription-lock.js?v=subexp1"></script>
+<script src="/js/subscription-guard.js?v=subexp2"></script>
+<script src="/js/escape-html.js?v=sec1"></script>
 <script src="/js/api.js?v=cloud1"></script>
 <script src="/js/offline-db.js"></script>
 <script src="/js/offline-ops.js?v=shop1"></script>
-<script src="/js/offline-sync.js?v=pwa2"></script>
+<script src="/js/offline-sync.js?v=pwa3"></script>
 <script src="/js/pwa-install.js?v=pwa2"></script>
 <script src="/js/password-toggle.js?v=pweye1"></script>
 <script src="/js/menu.js?v=scope1"></script>
 <script src="/js/confirm-modal-view.js?v=87"></script>
-<script src="/js/confirm-modal.js?v=87"></script>
-<script src="/js/ui.js?v=dash3"></script>
+<script src="/js/confirm-modal.js?v=save1"></script>
+<script src="/js/ui.js?v=nav1"></script>
 <script src="/js/store-nav.js?v=dash3"></script>
 <script src="/js/mobile-units.js?v=sizemode1"></script>
 <script src="/js/units.js?v=mob1"></script>
@@ -141,74 +156,95 @@
 <script src="/js/suppliers.js"></script>
 <script src="/js/suppliers-ledger.js"></script>
 <script src="/js/suppliers-pay.js"></script>
-<script src="/js/inventory-supplier-form.js"></script>
-<script src="/js/inventory-supplier-list.js"></script>
-<script src="/js/inventory-mobile-view.js?v=mob1"></script>
-<script src="/js/inventory-view.js?v=unitsize1"></script>
-<script src="/js/inventory-sizes.js?v=sizemode1"></script>
-<script src="/js/recv-proofs.js"></script>
-<script src="/js/inventory-receive-finance.js?v=62"></script>
-<script src="/js/recv-bedsheet.js?v=63"></script>
-<script src="/js/recv-mobile.js?v=mob2"></script>
-<script src="/js/recv-blanket.js?v=64"></script>
-<script src="/js/recv-variants.js?v=mob1"></script>
-<script src="/js/recv-vouchers-view.js"></script>
-<script src="/js/inventory-receive-view.js?v=58"></script>
-<script src="/js/inventory-receive-paint.js?v=mob1"></script>
-<script src="/js/inventory-receive-card.js?v=mob1"></script>
-<script src="/js/recv-confirm.js"></script>
-<script src="/js/inventory-share.js"></script>
-<script src="/js/catalog-scope.js?v=typefilt1"></script>
-<script src="/js/inventory-supplier.js?v=typefilt1"></script>
-<script src="/js/inventory-bedsheet-view.js?v=63"></script>
-<script src="/js/inventory-blanket-view.js?v=63"></script>
-<script src="/js/inventory-bedsheet.js?v=unitsize1"></script>
-<script src="/js/inventory-mobile.js?v=unitsize1"></script>
-<script src="/js/inventory-blanket.js?v=unitsize1"></script>
-<script src="/js/inventory-image.js"></script>
-<script src="/js/recv-zero-input.js?v=62"></script>
-<script src="/js/inventory-receive.js?v=posstock1"></script>
-<script src="/js/recv-vouchers.js?v=58"></script>
-<script src="/js/recv-voucher-edit.js?v=58"></script>
-<script src="/js/print-frame.js?v=57"></script>
-<script src="/js/recv-labels.js"></script>
-<script src="/js/inventory-del.js?v=87"></script>
-<script src="/js/inventory.js?v=unitsize1"></script>
-<script src="/js/report-issue.js?v=ord1"></script>
-<script src="/js/pos-bedsheet.js?v=posstock1"></script>
-<script src="/js/pos-blanket.js?v=63"></script>
-<script src="/js/pos-rate.js?v=62"></script>
-<script src="/js/catalog-nav.js?v=subcat1"></script>
-<script src="/js/categories-view.js?v=subcat1"></script>
-<script src="/js/categories.js?v=typefilt1"></script>
-<script src="/js/brands-view.js?v=scope1"></script>
-<script src="/js/brands.js?v=scope1"></script>
-<script src="/js/colors-view.js"></script>
-<script src="/js/colors.js?v=61"></script>
-<script src="/js/wholesale-view.js"></script>
-<script src="/js/wholesale.js?v=63"></script>
-<script src="/js/wholesale-variants.js?v=posstock1"></script>
-<script src="/js/wholesale-zero.js"></script>
-<script src="/js/wholesale-scan.js"></script>
-<script src="/js/wholesalers-view.js"></script>
-<script src="/js/wholesalers.js"></script>
-<script src="/js/retail-view.js?v=62"></script>
-<script src="/js/retail.js?v=63"></script>
-<script src="/js/retail-variants.js?v=posstock1"></script>
-<script src="/js/retail-zero.js?v=62"></script>
-<script src="/js/retail-scan.js?v=posstock1"></script>
-<script src="/js/stock-view.js"></script>
-<script src="/js/stock.js?v=shop1"></script>
-<script src="/js/reports-view.js"></script>
-<script src="/js/reports-supplier.js"></script>
-<script src="/js/reports-sales.js"></script>
-<script src="/js/reports-expenses.js"></script>
-<script src="/js/reports.js"></script>
+<script src="/js/inventory/inventory-supplier-form.js?v=fold1"></script>
+<script src="/js/inventory/inventory-supplier-list.js?v=fold1"></script>
+<script src="/js/inventory/inventory-mobile-view.js?v=fold1"></script>
+<script src="/js/inventory/inventory-view.js?v=sis1"></script>
+<script src="/js/inventory/inventory-sizes.js?v=fold1"></script>
+<script src="/js/stock/recv-proofs.js?v=fold1"></script>
+<script src="/js/stock/inventory-receive-finance.js?v=fold1"></script>
+<script src="/js/stock/recv-bedsheet.js?v=fold1"></script>
+<script src="/js/stock/recv-mobile.js?v=fold1"></script>
+<script src="/js/stock/recv-blanket.js?v=fold1"></script>
+<script src="/js/stock/recv-variants.js?v=fold1"></script>
+<script src="/js/stock/recv-vouchers-view.js?v=fold1"></script>
+<script src="/js/stock/inventory-receive-view.js?v=sis1"></script>
+<script src="/js/stock/inventory-receive-paint.js?v=fold1"></script>
+<script src="/js/stock/inventory-receive-card.js?v=fold1"></script>
+<script src="/js/stock/recv-confirm.js?v=fold1"></script>
+<script src="/js/inventory/inventory-share.js?v=fold1"></script>
+<script src="/js/inventory/catalog-scope.js?v=back1"></script>
+<script src="/js/inventory/inventory-supplier.js?v=fold1"></script>
+<script src="/js/inventory/inventory-bedsheet-view.js?v=fold1"></script>
+<script src="/js/inventory/inventory-blanket-view.js?v=fold1"></script>
+<script src="/js/inventory/inventory-crockery-view.js?v=crock1"></script>
+<script src="/js/inventory/inventory-bedsheet.js?v=fold1"></script>
+<script src="/js/inventory/inventory-mobile.js?v=fold1"></script>
+<script src="/js/inventory/inventory-blanket.js?v=fold1"></script>
+<script src="/js/inventory/inventory-crockery.js?v=crock1"></script>
+<script src="/js/inventory/inventory-image.js?v=fold1"></script>
+<script src="/js/stock/recv-zero-input.js?v=fold1"></script>
+<script src="/js/stock/stock-in-row.js?v=fold1"></script>
+<script src="/js/stock/stock-in-calc.js?v=fold1"></script>
+<script src="/js/stock/stock-in-search.js?v=fold1"></script>
+<script src="/js/stock/stock-in-payload.js?v=fold1"></script>
+<script src="/js/stock/stock-in-keyboard.js?v=fold1"></script>
+<script src="/js/stock/inventory-receive.js?v=siqr1"></script>
+<script src="/js/stock/recv-vouchers.js?v=sis1"></script>
+<script src="/js/stock/recv-voucher-edit.js?v=sis1"></script>
+<script src="/js/print-frame.js?v=slip5"></script>
+<script src="/js/product-qr-slips.js?v=sis1"></script>
+<script src="/js/stock/recv-qr-slips.js?v=sis1"></script>
+<script src="/js/stock/recv-labels.js?v=fold1"></script>
+<script src="/js/inventory/inventory-del.js?v=fold1"></script>
+<script src="/js/inventory/inventory.js?v=sis1"></script>
+<script src="/js/report-issue.js?v=rptfix1"></script>
+<script src="/js/billing/pos-bedsheet.js?v=fold1"></script>
+<script src="/js/billing/pos-blanket.js?v=fold1"></script>
+<script src="/js/billing/pos-rate.js?v=fold1"></script>
+<script src="/js/inventory/catalog-nav.js?v=back1"></script>
+<script src="/js/inventory/categories-view.js?v=crock1"></script>
+<script src="/js/inventory/categories.js?v=fold1"></script>
+<script src="/js/inventory/brands-view.js?v=fold1"></script>
+<script src="/js/inventory/brands.js?v=fold1"></script>
+<script src="/js/inventory/colors-view.js?v=fold1"></script>
+<script src="/js/inventory/colors.js?v=back1"></script>
+<script src="/js/inventory/designs-view.js?v=fold1"></script>
+<script src="/js/inventory/designs.js?v=back1"></script>
+<script src="/js/wholesalers-view.js?v=backinv1"></script>
+<script src="/js/wholesalers.js?v=backinv1"></script>
+<script src="/js/billing/retail-view.js?v=fold1"></script>
+<script src="/js/billing/retail-bill-row.js?v=fold1"></script>
+<script src="/js/billing/retail.js?v=fold1"></script>
+<script src="/js/billing/retail-variants.js?v=fold1"></script>
+<script src="/js/billing/retail-zero.js?v=fold1"></script>
+<script src="/js/billing/retail-bill-keyboard.js?v=fold1"></script>
+<script src="/js/billing/retail-scan.js?v=fold1"></script>
+<script src="/js/wholesale/view.js?v=ws2"></script>
+<script src="/js/wholesale/row.js?v=ws2"></script>
+<script src="/js/wholesale/keyboard.js?v=ws2"></script>
+<script src="/js/wholesale/variants.js?v=ws2"></script>
+<script src="/js/wholesale/zero.js?v=ws2"></script>
+<script src="/js/wholesale/order.js?v=save1"></script>
+<script src="/js/wholesale/scan.js?v=ws2"></script>
+<script src="/js/returns/view.js?v=ret1"></script>
+<script src="/js/returns/rows.js?v=ret1"></script>
+<script src="/js/returns/search.js?v=ret1"></script>
+<script src="/js/returns/list.js?v=ret1"></script>
+<script src="/js/returns/bind.js?v=save1"></script>
+<script src="/js/stock/stock-view.js?v=fold1"></script>
+<script src="/js/stock/stock.js?v=fold1"></script>
+<script src="/js/reports/view.js?v=fold1"></script>
+<script src="/js/reports/table.js?v=fold1"></script>
+<script src="/js/reports/sales.js?v=fold1"></script>
+<script src="/js/reports/supplier.js?v=fold1"></script>
+<script src="/js/reports/index.js?v=fold1"></script>
 <script src="/js/charts.js"></script>
-<script src="/js/dashboard-store-view.js"></script>
-<script src="/js/dashboard-view.js"></script>
-<script src="/js/dashboard-store.js"></script>
-<script src="/js/dashboard.js"></script>
+<script src="/js/dashboard/chart.js?v=home2"></script>
+<script src="/js/dashboard/kpis.js?v=home2"></script>
+<script src="/js/dashboard/lists.js?v=home2"></script>
+<script src="/js/dashboard/view.js?v=home2"></script>
+<script src="/js/dashboard/index.js?v=home3"></script>
 <script src="/js/store-status-view.js?v=95"></script>
 <script src="/js/store-home-view.js?v=66"></script>
 <script src="/vendor/fabric.min.js"></script>
@@ -243,7 +279,7 @@
 <script src="/js/store-policy.js?v=gen1"></script>
 <script src="/js/store-view.js?v=rev1"></script>
 <script src="/js/store-status.js?v=95"></script>
-<script src="/js/store-home.js?v=65"></script>
+<script src="/js/store-home.js?v=back1"></script>
 <script src="/js/store-products.js?v=87"></script>
 <script src="/js/store-products-del.js?v=87"></script>
 <script src="/js/store-products-act.js?v=dots1"></script>
@@ -265,34 +301,38 @@
 <script src="/js/expenses-view.js"></script>
 <script src="/js/expenses-staff.js"></script>
 <script src="/js/expenses.js"></script>
-<script src="/js/settings.js?v=menu2_force"></script>
+<script src="/js/settings.js?v=photo1"></script>
 <script src="/js/vendor-app-gate.js?v=menu2_force"></script>
-<script src="/js/topbar-profile.js?v=menu2_force"></script>
-<script src="/js/onboarding-step1-media.js?v=93"></script>
-<script src="/js/onboarding-hero.js?v=93"></script>
-<script src="/js/onboarding-media.js?v=93"></script>
-<script src="/js/onboarding-shop-types.js?v=shoptype1"></script>
-<script src="/js/onboarding-view.js?v=shoptype1"></script>
-<script src="/js/onboarding-step2-view.js?v=dynCat1"></script>
-<script src="/js/onboarding-step4-view.js?v=sub1"></script>
-<script src="/js/onboarding-step5-view.js?v=sub1"></script>
-<script src="/js/onboarding-step6-view.js?v=96"></script>
-<script src="/js/onboarding-step7-view.js?v=stepjump1"></script>
-<script src="/js/onboarding.js?v=dynCat1"></script>
-<script src="/js/onboarding-step4.js?v=sub1"></script>
-<script src="/js/onboarding-step5.js?v=sub1"></script>
-<script src="/js/onboarding-map.js"></script>
-<script src="/js/onboarding-step6-share.js?v=qrbiz1"></script>
-<script src="/js/onboarding-qr-brand.js?v=qrclean1"></script>
-<script src="/js/onboarding-qr-modes.js?v=qrclean1"></script>
-<script src="/js/onboarding-step6.js?v=96"></script>
-<script src="/js/onboarding-pass.js?v=stepjump1"></script>
-<script src="/js/onboarding-step7.js?v=stepjump1"></script>
-<script src="/js/invoice-view.js"></script>
-<script src="/js/invoice-format.js"></script>
+<script src="/js/topbar-profile.js?v=photo1"></script>
+<script src="/js/profile/onboarding-step1-media.js?v=bill1"></script>
+<script src="/js/profile/onboarding-hero.js?v=prof1"></script>
+<script src="/js/profile/onboarding-media.js?v=bill1"></script>
+<script src="/js/profile/onboarding-bill-brand.js?v=bill1"></script>
+<script src="/js/profile/vendor-profile-view.js?v=prof1"></script>
+<script src="/js/profile/onboarding-shop-types.js?v=prof1"></script>
+<script src="/js/profile/onboarding-view.js?v=bill1"></script>
+<script src="/js/profile/onboarding-step2-view.js?v=prof1"></script>
+<script src="/js/profile/onboarding-step4-view.js?v=prof1"></script>
+<script src="/js/profile/onboarding-step5-view.js?v=prof1"></script>
+<script src="/js/profile/onboarding-step6-view.js?v=prof1"></script>
+<script src="/js/profile/onboarding-step7-view.js?v=prof1"></script>
+<script src="/js/profile/vendor-profile.js?v=photo1"></script>
+<script src="/js/profile/onboarding.js?v=bill1"></script>
+<script src="/js/profile/onboarding-step4.js?v=prof1"></script>
+<script src="/js/profile/onboarding-step5.js?v=prof1"></script>
+<script src="/js/profile/onboarding-map.js?v=prof1"></script>
+<script src="/js/profile/onboarding-step6-share.js?v=prof1"></script>
+<script src="/js/profile/onboarding-qr-brand.js?v=bill1"></script>
+<script src="/js/profile/onboarding-qr-modes.js?v=prof1"></script>
+<script src="/js/profile/onboarding-step6.js?v=prof1"></script>
+<script src="/js/profile/onboarding-pass.js?v=prof1"></script>
+<script src="/js/profile/onboarding-step7.js?v=prof1"></script>
+<script src="/js/invoice-view.js?v=siqr1"></script>
+<script src="/js/invoice-format.js?v=noqr1"></script>
 <script src="/js/invoice-barcode.js"></script>
-<script src="/js/invoice-paint.js?v=63"></script>
-<script src="/js/invoice.js"></script>
+<script src="/js/invoice-paint.js?v=siqr1"></script>
+<script src="/js/invoice.js?v=siqr1"></script>
+<script src="/js/bill-share.js?v=share4"></script>
 <script src="/js/customers-view.js?v=108"></script>
 <script src="/js/customers-filter.js?v=108"></script>
 <script src="/js/customers-paint.js?v=108"></script>

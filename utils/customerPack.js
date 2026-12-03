@@ -46,9 +46,10 @@ function customerAreas(list) {
     return [...new Set(list.map((row) => row.area).filter(Boolean))].sort();
 }
 
-function customerPayload(req) {
+function customerPayload(req, shopId) {
     const name = String((req.body && req.body.name) || '').trim();
     const status = req.body && req.body.status === 'Inactive' ? 'Inactive' : 'Active';
+    const due = Number(req.body.pendingDue || 0);
     return {
         name,
         phone: req.body.phone || '',
@@ -57,10 +58,10 @@ function customerPayload(req) {
         area: req.body.area || '',
         email: req.body.email || '',
         city: req.body.city || req.body.area || '',
-        pendingDue: Number(req.body.pendingDue || 0),
+        pendingDue: Number.isFinite(due) && due >= 0 ? due : 0,
         status,
         vip: Boolean(req.body.vip),
-        ShopId: req.body.ShopId || 1
+        ShopId: Number(shopId) > 0 ? Number(shopId) : 0
     };
 }
 
@@ -87,7 +88,7 @@ function applyCustomerPatch(row, req) {
         status,
         vip: body.vip != null ? Boolean(body.vip) : Boolean(row.vip),
         details,
-        ShopId: body.ShopId || row.ShopId || 1
+        ShopId: row.ShopId
     };
 }
 

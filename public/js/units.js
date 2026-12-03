@@ -48,6 +48,9 @@ function posSaleItem(line) {
         productId: line.productId,
         quantitySold: line.qty,
         rate: line.rate,
-        sellUnit: line.sellUnit
+        sellUnit: line.sellUnit || line.stockUnit,
+        color: line.color || '',
+        design: line.design || '',
+        size: line.size || ''
     };
 }

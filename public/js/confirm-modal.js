@@ -22,7 +22,9 @@ function openConfirmDelete(opts) {
     name.hidden = !detail;
     document.getElementById('confirmDelText').textContent = options.warning
         || 'Are you sure you want to delete this record? This action cannot be undone.';
-    document.getElementById('confirmDelYes').textContent = options.yesLabel || 'Delete';
+    const yes = document.getElementById('confirmDelYes');
+    yes.textContent = options.yesLabel || (options.kind === 'save' ? 'Confirm & Save' : 'Delete');
+    yes.classList.toggle('confirm-save-yes', options.kind === 'save');
     back.hidden = false;
     back.classList.add('open');
     return new Promise((resolve) => {
@@ -38,6 +40,17 @@ function bindConfirmDelete() {
     document.getElementById('confirmDelYes').addEventListener('click', () => closeConfirmDelete(true));
     back.addEventListener('click', (event) => {
         if (event.target === back) closeConfirmDelete(false);
+    });
+}
+
+function confirmSavePopup(opts) {
+    const options = opts || {};
+    return openConfirmDelete({
+        title: options.title || 'Confirm save',
+        detail: options.detail || '',
+        warning: options.warning || 'Save this record now?',
+        yesLabel: options.yesLabel || 'Confirm & Save',
+        kind: 'save'
     });
 }
 

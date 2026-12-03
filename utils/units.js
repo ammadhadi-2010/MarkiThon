@@ -36,6 +36,15 @@ function metersToGaz(meters, product, unit) {
     return factor ? toNum(meters) / factor : 0;
 }
 
+function isLengthUnit(unit) {
+    return /meter|gaz|yard/i.test(String(unit || ''));
+}
+
+function stockUnitOf(product) {
+    const unit = String((product && product.stockUnit) || '').trim();
+    return unit || 'Meter';
+}
+
 function hardwareBillUnit(unit) {
     const raw = String(unit || '').trim();
     if (/^box$/i.test(raw)) return 'Box';
@@ -49,11 +58,13 @@ function saleFromLine(line, product) {
         ? toNum(line.quantitySold)
         : toNum(line.quantityMeters);
     const hardware = hardwareBillUnit(line.sellUnit);
-    const meters = hardware
+    const meters = !isLengthUnit(stockUnitOf(product))
         ? sold
-        : (line.quantitySold !== undefined && line.quantitySold !== null && line.quantitySold !== ''
-            ? sellQtyToMeters(sold, product)
-            : toNum(line.quantityMeters));
+        : (hardware
+            ? sold
+            : (line.quantitySold !== undefined && line.quantitySold !== null && line.quantitySold !== ''
+                ? sellQtyToMeters(sold, product)
+                : toNum(line.quantityMeters)));
     const rate = toNum(line.rate);
     return {
         sold,
@@ -71,5 +82,7 @@ module.exports = {
     sellQtyToMeters,
     receiveQtyToMeters,
     metersToGaz,
-    saleFromLine
+    saleFromLine,
+    isLengthUnit,
+    stockUnitOf
 };

@@ -1,0 +1,60 @@
+.print-thermal .inv-platform,
+.print-a4 .inv-platform { display: none !important; }
+.print-thermal .inv-brand,
+.print-a4 .inv-brand {
+    display: block;
+    text-align: center;
+}
+.inv-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+}
+.inv-logo {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0;
+    background: #fff;
+}
+.inv-head-row .slip-shop {
+    flex: 1;
+    margin: 0;
+    text-align: right;
+    font-weight: 800;
+    line-height: 1.2;
+}
+.inv-phones {
+    margin: 6px 0 2px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+.inv-address {
+    margin: 0 0 2px;
+    text-align: center;
+    font-size: 10px;
+    color: #9fb0cc;
+    line-height: 1.3;
+}
+.inv-meta-row,
+.inv-party-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    text-align: left;
+    font-size: 11px;
+    line-height: 1.3;
+}
+.inv-meta-row .pay-badge { margin: 0; flex-shrink: 0; }
+.inv-party-row span:last-child { text-align: right; }
+.print-thermal .inv-finance { text-align: left; }
+.print-a4 .inv-head-row .slip-shop { font-size: 18px; }
+.print-a4 .inv-logo { width: 52px; height: 52px; }
+.print-a4 .inv-phones { font-size: 14px; }
+.print-a4 .inv-address { font-size: 13px; color: #9fb0cc; }

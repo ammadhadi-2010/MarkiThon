@@ -12,25 +12,31 @@ function invoiceModalMarkup() {
                     <input type="radio" name="invPrintFormat" value="a4" autocomplete="off">
                     Standard A4 Page / Desk Printer
                 </label>
+                <button type="button" class="inv-format-opt" id="invPrintQr" hidden>Print QR Slips</button>
             </div>
             <button type="button" class="inv-close-x" id="invCloseX" aria-label="Close">×</button>
             </div>
             <div class="inv-preview-scroll">
             <div class="inv-sheet thermal-slip printable-area" id="printable-receipt">
                 <header class="inv-brand">
-                    <p class="inv-platform">MarkiThon — www.markithon.com</p>
-                    <div class="inv-shop-block">
+                    <div class="inv-head-row">
+                        <img id="invShopLogo" class="inv-logo" alt="Shop logo" hidden onerror="this.hidden=true">
                         <p class="slip-shop" id="invShopName">Ammad Hadi Stor</p>
-                        <p class="slip-contact" id="invShopContact"></p>
                     </div>
+                    <p class="inv-phones" id="invShopPhones"></p>
+                    <p class="inv-address" id="invShopAddress"></p>
                 </header>
                 <div class="slip-dash inv-rule"></div>
-                <p class="slip-num" id="invNumber">Invoice</p>
-                <p id="invDate"></p>
-                <p class="pay-badge" id="invPay"></p>
+                <div class="inv-meta-row">
+                    <span id="invDate"></span>
+                    <span class="slip-num" id="invNumber">Invoice</span>
+                    <span class="pay-badge" id="invPay"></span>
+                </div>
                 <div class="slip-dash inv-rule"></div>
-                <p id="invCustName"></p>
-                <p id="invCustPhone"></p>
+                <div class="inv-party-row">
+                    <span id="invCustName"></span>
+                    <span id="invCustPhone"></span>
+                </div>
                 <div class="slip-dash inv-rule"></div>
                 <table class="slip-table inv-thermal-table">
                     <thead>
@@ -58,22 +64,23 @@ function invoiceModalMarkup() {
                 <div class="slip-dash inv-rule inv-thermal-only"></div>
                 <div class="inv-finance">
                     <div class="slip-row"><span>Subtotal</span><span id="invSub">0</span></div>
-                    <div class="slip-row"><span>Tax</span><span id="invTax">0</span></div>
+                    <div class="slip-row" id="invTaxRow"><span>Tax</span><span id="invTax">0</span></div>
                     <div class="slip-row"><span>Discount</span><span id="invDisc">0</span></div>
+                    <div class="slip-row" id="invGrandRow"><span>Bill Total</span><span id="invGrand">0</span></div>
                     <div class="slip-row"><span>Paid</span><span id="invPaid">0</span></div>
-                    <div class="slip-row slip-grand"><span>Grand Total</span><span id="invGrand">0</span></div>
+                    <div class="slip-row slip-grand" id="invDueRow"><span>Balance Due</span><span id="invDue">0</span></div>
                 </div>
                 <div class="slip-dash inv-rule"></div>
                 <div class="inv-barcode-wrap">
                     <div id="invBarcodeMount" class="inv-barcode-svg"></div>
                     <span id="invBarcodeText"></span>
                 </div>
-                <p class="slip-thanks">Thank you for shopping at Ammad Hadi Stor.</p>
-                <div id="invQrMount" class="qr-sheet" hidden></div>
+                <p class="slip-thanks" id="invThanks">Thank you for shopping at Ammad Hadi Stor.</p>
             </div>
             </div>
             <div class="invoice-actions">
                 <button type="button" class="primary" id="invPrint">Print Receipt</button>
+                <button type="button" class="primary" id="invShare">Share</button>
                 <button type="button" class="ghost" id="invClose">Close</button>
             </div>
         </div>

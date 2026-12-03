@@ -19,6 +19,10 @@ const SHOP_CATALOG = {
         categories: ['Bedsheet', 'Blanket / Kambal', 'Takiya / Pillow', 'Quilt / Razai', 'Decor', 'Kitchen'],
         brands: ['Gul Ahmed', 'Alkaram', 'Durafit', 'Cannon']
     },
+    'Crockery': {
+        categories: ['Crockery', 'Steel Bartan', 'Kitchen Ware'],
+        brands: ['Local Steel', 'Melamine House', 'Bone China']
+    },
     'Furniture': {
         categories: ['Sofa', 'Beds', 'Tables', 'Chairs', 'Storage', 'Office Furniture'],
         brands: ['Interwood', 'Habitt', 'ChenOne', 'Local Craft']

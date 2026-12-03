@@ -6,6 +6,7 @@ const { categoriesForShop } = require('../utils/shopCatalog');
 const { resolveShopType } = require('../utils/shopTypeCatalog');
 const Setting = require('../models/Setting');
 const { activeShopId } = require('../utils/shopScope');
+const { shopkeeperPhotoUrl } = require('../utils/vendorProfile');
 
 function pickShopType(raw, fallback) {
     if (SHOP_TYPES.includes(raw)) return raw;
@@ -24,9 +25,14 @@ function payloadFromBody(body) {
         marketName: String(body.marketName || '').trim(),
         shopNumber: String(body.shopNumber || '').trim(),
         shopAddress: String(body.shopAddress || '').trim(),
-        imageUrl: body.imageUrl || null,
         shopType: pickShopType(body.shopType, 'Clothing & Fashion'),
-        businessType: BUSINESS_TYPES.includes(body.businessType) ? body.businessType : 'Both'
+        businessType: BUSINESS_TYPES.includes(body.businessType) ? body.businessType : 'Both',
+        billLogoUrl: body.billLogoUrl !== undefined
+            ? (String(body.billLogoUrl || '').trim() || null)
+            : undefined,
+        billFooterText: body.billFooterText !== undefined
+            ? (String(body.billFooterText || '').trim().slice(0, 160) || null)
+            : undefined
     };
 }
 
@@ -113,6 +119,8 @@ exports.getStep1 = async (req, res) => {
             ...digital.toJSON()
         };
         data.catalogCategories = categoriesForShop(profile.shopType, profile.productTypes);
+        const photo = await shopkeeperPhotoUrl(profile.ShopId);
+        if (photo) data.imageUrl = photo;
         res.status(200).json(data);
     } catch (error) {
         res.status(500).json({ message: 'Error fetching shop profile', error: error.message });
@@ -126,6 +134,9 @@ exports.saveStep1 = async (req, res) => {
         if (missing) {
             return res.status(400).json({ message: 'Please fill all required shop fields.' });
         }
+        Object.keys(data).forEach((key) => {
+            if (data[key] === undefined) delete data[key];
+        });
         const row = await getOrCreate();
         const whatsappNumber = String(req.body.whatsappNumber || '').trim() || null;
         const shopDescription = String(req.body.shopDescription || '').trim().slice(0, 500) || null;
@@ -149,7 +160,7 @@ exports.saveStep1 = async (req, res) => {
 
 exports.saveStep2 = async (req, res) => {
     try {
-        const { mainNamesForType } = require('../utils/adminCategories');
+        const { mainNamesForType } = require('../utils/admin/categories');
         const row = await getOrCreate();
         const allowed = mainNamesForType(row.shopType);
         const incoming = Array.isArray(req.body.productTypes) ? req.body.productTypes : [];
@@ -175,12 +186,15 @@ exports.saveStep5 = async (req, res) => {
         const limits = limitsForShop(plan, row);
         await row.update({
             selectedPackage: plan?.id || 'Basic',
+            subscriptionPlan: plan?.id || 'Basic',
             monthlyPrice: plan?.monthlyPrice || 0,
             yearlyPrice: plan?.yearlyPrice || 0,
             billingCycle,
             productLimit: limits.productLimit,
             orderLimit: limits.orderLimit
         });
+        const { applyTerm } = require('../utils/subscriptionExpiry');
+        await applyTerm(row, { resetCycle: true, billingCycle, selectedPackage: plan?.id || 'Basic' });
         res.status(200).json({ message: 'Package plan saved.', profile: row });
     } catch (error) {
         res.status(500).json({ message: 'Error saving package', error: error.message });

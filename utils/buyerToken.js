@@ -1,11 +1,10 @@
 const jwt = require('jsonwebtoken');
-
-const SECRET = process.env.JWT_SECRET || 'markithon_secret';
+const { jwtSecret } = require('./jwtSecret');
 
 function signBuyer(buyer) {
     return jwt.sign(
         { sub: buyer.id, role: 'customer', provider: buyer.authProvider },
-        SECRET,
+        jwtSecret(),
         { expiresIn: '30d' }
     );
 }
@@ -14,7 +13,7 @@ function readBuyerToken(header) {
     const raw = String(header || '');
     const token = raw.startsWith('Bearer ') ? raw.slice(7) : '';
     if (!token) return null;
-    const payload = jwt.verify(token, SECRET);
+    const payload = jwt.verify(token, jwtSecret());
     if (!payload || !payload.sub) return null;
     if (payload.role !== 'buyer' && payload.role !== 'customer') return null;
     return payload;

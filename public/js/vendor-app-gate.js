@@ -2,7 +2,8 @@
     const path = String(location.pathname || '');
     const needsApproval = path === '/app' || path.indexOf('/app/') === 0
         || path === '/dashboard' || path.indexOf('/dashboard/') === 0
-        || path === '/inventory' || path.indexOf('/inventory/') === 0;
+        || path === '/inventory' || path.indexOf('/inventory/') === 0
+        || path === '/return-vouchers' || path.indexOf('/return-vouchers/') === 0;
     if (!needsApproval) return;
 
     const token = localStorage.getItem('mtAuthToken:vendor')

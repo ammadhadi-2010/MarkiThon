@@ -3,6 +3,7 @@ const NAV_ITEMS = [
     ['inventory', 'Inventory'],
     ['stock', 'Stock Movement'],
     ['billing', 'Billing / POS'],
+    ['returns', 'Returns'],
     ['wholesale', 'Wholesale Orders'],
     ['store', 'Online Store'],
     ['customers', 'Customers'],
@@ -19,14 +20,24 @@ function showToast(message) {
     setTimeout(() => { el.style.display = 'none'; }, 2600);
 }
 
-function closeSidebar() {
-    document.getElementById('sidebar').classList.remove('open');
-    document.getElementById('overlay').classList.remove('open');
+function setSidebarOpen(open) {
+    const on = Boolean(open);
+    document.getElementById('sidebar')?.classList.toggle('open', on);
+    document.getElementById('overlay')?.classList.toggle('open', on);
+    document.body.classList.toggle('nav-open', on);
+    document.getElementById('menuBtn')?.setAttribute('aria-expanded', on ? 'true' : 'false');
 }
 
-function toggleSidebar() {
-    document.getElementById('sidebar').classList.toggle('open');
-    document.getElementById('overlay').classList.toggle('open');
+function closeSidebar() {
+    setSidebarOpen(false);
+}
+
+function toggleSidebar(event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    setSidebarOpen(!document.body.classList.contains('nav-open'));
 }
 
 function showView(name, opts = {}) {
@@ -37,7 +48,7 @@ function showView(name, opts = {}) {
     document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach((n) => {
         const invSub = name === 'wholesalers' || name === 'categories'
-            || name === 'brands' || name === 'colors';
+            || name === 'brands' || name === 'colors' || name === 'designs';
         n.classList.toggle('active', n.dataset.view === name
             || (invSub && n.dataset.view === 'inventory')
             || (name === 'store' && n.dataset.view === 'store'));
@@ -51,6 +62,7 @@ function showView(name, opts = {}) {
         suppliers: 'Search suppliers...',
         inventory: 'Search products...',
         billing: 'Search products...',
+        returns: 'Search return vouchers...',
         wholesale: 'Search wholesale orders...',
         wholesalers: 'Search wholesalers...',
         stock: 'Search stock history...',
@@ -86,8 +98,10 @@ function refreshLinkedView(name) {
         if (name === 'dashboard' && typeof refreshDashboard === 'function') await refreshDashboard();
         if (name === 'inventory' && typeof loadProducts === 'function') await loadProducts();
         if (name === 'suppliers' && typeof loadSuppliers === 'function') await loadSuppliers();
+        if (name === 'billing' && typeof loadProducts === 'function') await loadProducts();
         if (name === 'billing' && typeof loadRtCustomers === 'function') await loadRtCustomers();
         if (name === 'billing' && typeof loadRtBills === 'function') await loadRtBills();
+        if (name === 'returns' && typeof refreshReturnsView === 'function') await refreshReturnsView();
         if (name === 'wholesale' && typeof refreshWholesaleView === 'function') await refreshWholesaleView();
         if (name === 'stock' && typeof refreshStockView === 'function') await refreshStockView();
         if (name === 'stock' && typeof refreshRecvVouchers === 'function') await refreshRecvVouchers();
@@ -109,6 +123,7 @@ function pathForView(name) {
     if (name === 'dashboard') return '/dashboard';
     if (name === 'inventory') return '/inventory';
     if (name === 'expenses') return '/expenses';
+    if (name === 'returns') return '/return-vouchers';
     return '/app';
 }
 
@@ -122,6 +137,7 @@ function viewFromPath(path) {
     }
     if (raw === '/inventory' || raw.indexOf('/inventory/') === 0) return 'inventory';
     if (raw === '/expenses' || raw.indexOf('/expenses/') === 0) return 'expenses';
+    if (raw === '/return-vouchers' || raw.indexOf('/return-vouchers/') === 0) return 'returns';
     if (raw === '/dashboard' || raw.indexOf('/dashboard/') === 0
         || raw === '/app' || raw.indexOf('/app/') === 0
         || raw === '/vendor/dashboard' || raw.indexOf('/vendor/dashboard/') === 0) {
@@ -170,10 +186,13 @@ function renderNav() {
     if (typeof bindStoreNav === 'function') bindStoreNav();
 }
 
+document.addEventListener('click', (event) => {
+    if (event.target.closest('#menuBtn')) toggleSidebar(event);
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     renderNav();
-    document.getElementById('menuBtn').addEventListener('click', toggleSidebar);
-    document.getElementById('overlay').addEventListener('click', closeSidebar);
+    document.getElementById('overlay')?.addEventListener('click', closeSidebar);
     disableAutofill(document);
     bootAdminPath();
     window.addEventListener('popstate', () => {

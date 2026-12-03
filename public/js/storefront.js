@@ -139,9 +139,7 @@ async function loadStorefront() {
     sfShop = data.shop;
     sfProducts = sfDedupeProducts(data.products);
     sfCategory = readSfFilter();
-    const cats = Array.isArray(data.navCategories)
-        ? data.navCategories
-        : [...new Set(sfProducts.map((p) => p.category).filter(Boolean))];
+    const cats = Array.isArray(data.navCategories) ? data.navCategories : [];
     document.title = (sfShop.shopName || 'Ammad Hadi Stor') + ' — MarkiThon';
     document.getElementById('sfRoot').innerHTML = storefrontMarkup(sfShop, cats);
     if (typeof applySfTheme === 'function') applySfTheme(sfShop);

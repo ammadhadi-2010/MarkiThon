@@ -63,9 +63,12 @@ exports.createOrder = async (req, res) => {
         }
         let shopId = 0;
         const auth = verifyAuth(readAuthToken(req));
-        if (auth && auth.role === 'vendor' && Number(auth.shopId) > 0) {
-            shopId = Number(auth.shopId);
+        if (auth && auth.role === 'vendor') {
+            shopId = Number(auth.shopId) > 0 ? Number(auth.shopId) : await activeShopId();
         } else if (Number(body.shopId) > 0) {
+            const ShopProfile = require('../models/ShopProfile');
+            const profile = await ShopProfile.findOne({ where: { ShopId: Number(body.shopId) } });
+            if (!profile) return res.status(400).json({ message: 'Shop was not found.' });
             shopId = Number(body.shopId);
         } else {
             shopId = await activeShopId();

@@ -13,6 +13,12 @@ function currentShopContext() {
 
 async function activeShopId() {
     const ctx = currentShopContext();
+    if (ctx && ctx.role === 'vendor') {
+        if (ctx.shopId > 0) return ctx.shopId;
+        const error = new Error('No shop is linked to this account.');
+        error.status = 403;
+        throw error;
+    }
     if (ctx && ctx.shopId > 0) return ctx.shopId;
     const profile = await ShopProfile.findOne({ where: { ShopId: 1 } });
     const id = profile ? Number(profile.ShopId) : 1;

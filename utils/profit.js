@@ -15,6 +15,9 @@ function withProductMargins(product) {
     const json = product.toJSON ? product.toJSON() : { ...product };
     json.wholesaleProfit = calcProfit(json.purchasePrice, json.wholesalePrice);
     json.retailProfit = calcProfit(json.purchasePrice, json.retailPrice);
+    json.imageurl = json.imageurl || json.imageUrl || '';
+    json.imageUrl = json.imageUrl || json.imageurl || '';
+    json.breakageQty = toNum(json.breakageQty);
     return json;
 }
 

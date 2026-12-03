@@ -43,7 +43,6 @@ async function flushOfflineQueue() {
     const moves = (await idbGetAll('stock_movements')).filter((r) => r._pending);
     for (const move of moves) {
         await idbDelete('stock_movements', move.id);
-        synced += 1;
     }
     if (synced) {
         showToast(`Synced ${synced} offline record(s).`);

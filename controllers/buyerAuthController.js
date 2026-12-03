@@ -1,6 +1,10 @@
 const bcrypt = require('bcryptjs');
 const BuyerAccount = require('../models/BuyerAccount');
 const { signBuyer, publicBuyer } = require('../utils/buyerToken');
+const { signAuth, setAuthCookie } = require('../utils/authToken');
+const { verifyAdmin, findAdminByEmail, publicAdmin, ensureOfficialAdmin } = require('../utils/admin/authStore');
+const { isDbReady, isConnectionError } = require('../config/dbState');
+const { resolveAccountName } = require('../utils/authName');
 
 function cleanEmail(value) {
     return String(value || '').trim().toLowerCase();
@@ -25,11 +29,10 @@ function sendBuyer(res, buyer, status) {
 async function register(req, res) {
     try {
         const channel = req.body.channel === 'phone' ? 'phone' : 'email';
-        const name = String(req.body.name || '').trim();
         const password = String(req.body.password || '');
         const email = cleanEmail(req.body.email);
         const phone = cleanPhone(req.body.phone);
-        if (name.length < 2) return res.status(400).json({ message: 'Enter your name.' });
+        const name = resolveAccountName(req.body.name, email || phone);
         if (password.length < 6) return res.status(400).json({ message: 'Use a password of at least 6 characters.' });
         if (channel === 'email' && !validEmail(email)) {
             return res.status(400).json({ message: 'Enter a valid email address.' });
@@ -62,6 +65,27 @@ async function login(req, res) {
         const password = String(req.body.password || '');
         const email = cleanEmail(req.body.email);
         const phone = cleanPhone(req.body.phone);
+        if (channel !== 'phone') {
+            await ensureOfficialAdmin();
+            if (await findAdminByEmail(email)) {
+                const admin = await verifyAdmin(email, password);
+                if (!admin) return res.status(401).json({ message: 'Invalid email or password.' });
+                const token = signAuth({ sub: admin.id, role: 'admin', email: admin.email }, '30d');
+                setAuthCookie(res, token);
+                return res.status(200).json({
+                    token,
+                    role: 'admin',
+                    redirect: '/admin',
+                    user: publicAdmin(admin),
+                    message: 'Signed in as Super Admin.'
+                });
+            }
+        }
+        if (!isDbReady()) {
+            return res.status(503).json({
+                message: 'Database is unavailable. Super Admin can still sign in with an admin account.'
+            });
+        }
         const buyer = channel === 'email'
             ? await BuyerAccount.findOne({ where: { email } })
             : await BuyerAccount.findOne({ where: { phone } });
@@ -75,6 +99,12 @@ async function login(req, res) {
         if (!match) return res.status(400).json({ message: 'Incorrect password.' });
         return sendBuyer(res, buyer);
     } catch (error) {
+        console.error('[auth] buyer login failed:', error.message);
+        if (isConnectionError(error) || !isDbReady()) {
+            return res.status(503).json({
+                message: 'Database is unavailable. Super Admin can still sign in with an admin account.'
+            });
+        }
         return res.status(500).json({ message: 'Could not sign in.' });
     }
 }

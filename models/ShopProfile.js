@@ -15,7 +15,8 @@ const SHOP_TYPES = [
     'Jewellery & Accessories',
     'Hardware & Tools',
     'Pharmacy & Health',
-    'General / Multi-Category'
+    'General / Multi-Category',
+    'Crockery'
 ];
 const BUSINESS_TYPES = ['Retail', 'Wholesale', 'Both'];
 
@@ -30,6 +31,8 @@ const ShopProfile = sequelize.define('ShopProfile', {
     shopNumber: { type: DataTypes.STRING, allowNull: false },
     shopAddress: { type: DataTypes.STRING, allowNull: false },
     imageUrl: { type: DataTypes.TEXT },
+    billLogoUrl: { type: DataTypes.TEXT },
+    billFooterText: { type: DataTypes.STRING },
     shopType: { type: DataTypes.STRING, defaultValue: 'Clothing & Fashion' },
     businessType: { type: DataTypes.STRING, defaultValue: 'Both' },
     productTypes: { type: DataTypes.JSON, defaultValue: [] },
@@ -65,6 +68,9 @@ const PRODUCT_TYPES = [
     'Quilt / Razai',
     'Garments',
     'Mobile Accessories',
+    'Crockery',
+    'Steel Bartan',
+    'Kitchen Ware',
     'Other Products'
 ];
 

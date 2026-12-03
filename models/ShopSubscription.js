@@ -14,7 +14,13 @@ const ShopSubscription = sequelize.define('ShopSubscription', {
     paymentMethod: { type: DataTypes.STRING, allowNull: true },
     transactionReference: { type: DataTypes.STRING, allowNull: true },
     paymentStatus: { type: DataTypes.STRING, defaultValue: 'free' },
-    ShopId: { type: DataTypes.INTEGER, defaultValue: 1 }
+    ShopId: { type: DataTypes.INTEGER, defaultValue: 1 },
+    packageId: { type: DataTypes.INTEGER, allowNull: true },
+    subscriptionPlan: { type: DataTypes.STRING, defaultValue: 'Basic' },
+    subscriptionStartDate: { type: DataTypes.DATE, allowNull: true },
+    subscriptionEndDate: { type: DataTypes.DATE, allowNull: true },
+    subscriptionStatus: { type: DataTypes.STRING, defaultValue: 'active' },
+    renewalStatus: { type: DataTypes.STRING, defaultValue: 'none' }
 });
 
 module.exports = ShopSubscription;

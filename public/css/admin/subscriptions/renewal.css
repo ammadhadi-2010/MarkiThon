@@ -1,0 +1,119 @@
+#saSubscriptions,
+#saSubRenewal,
+.sa-ren-shops {
+    width: 100%;
+    max-width: none;
+    display: block;
+}
+.sa-ren-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 16px;
+}
+.sa-ren-kpis article {
+    background: #161f36;
+    border-radius: 14px;
+    padding: 16px 18px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-top-width: 3px;
+    border-left-width: 3px;
+    min-width: 0;
+}
+.sa-ren-kpis small {
+    display: block;
+    color: #f1f5f9;
+    font-size: 13px;
+    font-weight: 600;
+}
+.sa-ren-kpis strong {
+    display: block;
+    margin-top: 8px;
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+.sa-ren-kpis article.is-ok { border-top-color: #22c55e; border-left-color: #22c55e; }
+.sa-ren-kpis article.is-warn { border-top-color: #f59e0b; border-left-color: #f59e0b; }
+.sa-ren-kpis article.is-bad { border-top-color: #ef4444; border-left-color: #ef4444; }
+.sa-ren-kpis article.is-info { border-top-color: #3b82f6; border-left-color: #3b82f6; }
+.sa-ren-shops { margin-bottom: 16px; }
+.sa-ren-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin: 12px 0;
+}
+.sa-ren-tools input,
+.sa-ren-tools select {
+    flex: 1 1 180px;
+    min-width: 160px;
+    min-height: 40px;
+    background: #10182c;
+    color: #f8fafc;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 14px;
+}
+.sa-ren-tools .sa-add { min-height: 40px; padding: 8px 16px; }
+.sa-ren-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.sa-ren-table table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    font-size: 14px;
+    color: #e8eefc;
+}
+.sa-ren-table th,
+.sa-ren-table td {
+    padding: 12px 14px;
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+.sa-ren-table th { color: #cbd5e1; font-weight: 600; font-size: 13px; }
+.sa-ren-table .sa-muted { color: #94a3b8; font-size: 13px; }
+.sa-ren-badge {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 12px;
+    margin-right: 4px;
+}
+.sa-ren-badge.is-active, .sa-ren-badge.is-paid { background: rgba(22, 163, 74, 0.22); color: #bbf7d0; }
+.sa-ren-badge.is-expiring, .sa-ren-badge.is-pending { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+.sa-ren-badge.is-expired, .sa-ren-badge.is-overdue { background: rgba(220, 38, 38, 0.22); color: #fecaca; }
+.sa-ren-badge.is-none { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+.sa-ren-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.sa-ren-acts .sa-add { white-space: nowrap; }
+.sa-ren-cards { display: none; }
+#saShopModal.sa-ren-modal .sa-modal {
+    width: min(520px, 96vw);
+    max-height: 90vh;
+    overflow: auto;
+}
+.sa-ren-limits {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
+}
+@media (max-width: 900px) {
+    .sa-ren-kpis { grid-template-columns: 1fr 1fr; }
+    .sa-ren-cards { display: grid; gap: 10px; margin-top: 10px; }
+    .sa-ren-card {
+        background: #10182c;
+        border-radius: 12px;
+        padding: 14px;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        font-size: 14px;
+    }
+}

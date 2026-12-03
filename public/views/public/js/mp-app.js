@@ -2,6 +2,7 @@ function mpRoute() {
     const parts = location.pathname.split('/').filter(Boolean);
     if (!parts.length) return { page: 'home' };
     if (parts[0] === 'contact' || parts[0] === 'blog') return { page: parts[0] };
+    if (parts[0] === 'categories') return { page: 'categories', slug: parts[1] || '' };
     if (typeof mpIsLegal === 'function' && mpIsLegal(parts[0])) return { page: parts[0] };
     if (parts[0] === 'product' && parts[1]) return { page: 'product', id: parts[1] };
     if (parts[0] === 'profile' && parts[1] === 'orders') return { page: 'orders', id: parts[2] || '' };
@@ -36,7 +37,7 @@ function mpBindSearch(root) {
     if (form) {
         form.addEventListener('submit', (event) => {
             event.preventDefault();
-            window.location.href = '/#categories';
+            window.location.href = '/categories';
         });
     }
     const news = root.querySelector('.mp-news');
@@ -61,6 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (route.page === 'product') body = mpPdpSkeletonMarkup();
     else if (route.page === 'orders') body = '<section class="mp-block mp-page" id="mpOrdersPage"></section>';
     else if (route.page === 'home') body = mpHomeMarkup();
+    else if (route.page === 'categories') body = mpExplorePageMarkup(route.slug);
     else if (typeof mpIsLegal === 'function' && mpIsLegal(route.page)) body = mpLegalMarkup();
     else body = mpPagesMarkup(route.page);
     const chrome = route.page === 'product' && typeof mpPdpChromeMarkup === 'function'
@@ -79,7 +81,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (route.page === 'home') mpBindCardLinks(root);
     if (route.page === 'home' && typeof mpBindSlider === 'function') mpBindSlider(root);
+    if (route.page === 'home' && typeof mpLoadExploreStrip === 'function') mpLoadExploreStrip(root);
     if (route.page === 'home' && typeof mpLoadTrending === 'function') mpLoadTrending(root);
+    if (route.page === 'categories' && typeof mpLoadExplorePage === 'function') {
+        mpLoadExplorePage(root, route.slug);
+    }
     if (route.page === 'home' && typeof mpBindQuotes === 'function') mpBindQuotes(root);
     if (route.page === 'home' && typeof mpLoadPromos === 'function') mpLoadPromos(root);
     if (route.page === 'contact') mpBindContact(root);

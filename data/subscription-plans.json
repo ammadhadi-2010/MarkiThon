@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-09-29T10:52:54.018Z",
+  "updatedAt": "2026-11-28T09:08:22.985Z",
   "plans": [
     {
       "id": "Basic",
@@ -21,8 +21,8 @@
       "id": "Business",
       "label": "Business",
       "icon": "👑",
-      "monthlyPrice": 3999,
-      "yearlyPrice": 39990,
+      "monthlyPrice": 2499,
+      "yearlyPrice": 28998,
       "productLimit": 500,
       "orderLimit": 2000,
       "popular": true,
@@ -38,8 +38,8 @@
       "id": "Premium",
       "label": "Premium",
       "icon": "💎",
-      "monthlyPrice": 6999,
-      "yearlyPrice": 69990,
+      "monthlyPrice": 4999,
+      "yearlyPrice": 57999,
       "productLimit": 5000,
       "orderLimit": 20000,
       "popular": false,

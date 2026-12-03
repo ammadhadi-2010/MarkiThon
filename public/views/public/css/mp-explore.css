@@ -1,0 +1,16 @@
+.mp-cats-all {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    overflow: visible;
+    padding-bottom: 0;
+}
+.mp-cats-all .mp-cat { flex: none; }
+.mp-cat.is-noimg {
+    background: linear-gradient(180deg, #161f36, #10182c);
+}
+.mp-crumb { margin: 0 0 4px; color: #8b9bb8; font-size: 13px; }
+.mp-crumb a { color: #93c5fd; text-decoration: none; }
+.mp-explore-page .mp-tgrid { margin-top: 16px; }
+@media (max-width: 600px) {
+    .mp-cats-all { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

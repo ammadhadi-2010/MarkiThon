@@ -61,6 +61,7 @@ function topbarPaintAvatar(row) {
         box.innerHTML = `<img class="avatar-img" src="${url.replace(/"/g, '&quot;')}" alt="">`;
         return;
     }
+    if (box.querySelector('img.avatar-img')) return;
     box.textContent = letter;
 }
 

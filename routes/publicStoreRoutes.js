@@ -9,7 +9,9 @@ const SKIP = new Set([
     'about', 'contact', 'blog', 'product', 'store', 'admin', 'profile',
     'mission', 'careers', 'terms', 'privacy', 'faqs', 'delivery', 'returns',
     'vendor', 'login', 'signup', 'forgot-password', 'settings', 'store-settings', 'inventory', 'expenses',
-    'register-shop'
+    'return-vouchers',
+    'register-shop',
+    'categories'
 ]);
 
 function sendMarketplace(req, res) {
@@ -69,6 +71,8 @@ router.get('/delivery', sendMarketplace);
 router.get('/returns', sendMarketplace);
 router.get('/contact', sendMarketplace);
 router.get('/blog', sendMarketplace);
+router.get('/categories', sendMarketplace);
+router.get('/categories/:slug', sendMarketplace);
 router.get('/product/:id', sendMarketplace);
 router.get('/profile/orders', sendMarketplace);
 router.get('/profile/orders/:id', sendMarketplace);
@@ -105,6 +109,8 @@ router.get('/inventory', sendAdminApp);
 router.get('/inventory/*', sendAdminApp);
 router.get('/expenses', sendAdminApp);
 router.get('/expenses/*', sendAdminApp);
+router.get('/return-vouchers', sendAdminApp);
+router.get('/return-vouchers/*', sendAdminApp);
 router.get('/:shopSlug', sendShopCatalog);
 
 module.exports = router;

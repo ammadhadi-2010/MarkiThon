@@ -21,4 +21,7 @@ function requireRole(roles) {
     };
 }
 
-module.exports = { requireAuth, requireRole };
+const authenticateToken = requireAuth;
+const requireAdmin = requireRole('admin');
+
+module.exports = { requireAuth, requireRole, authenticateToken, requireAdmin };

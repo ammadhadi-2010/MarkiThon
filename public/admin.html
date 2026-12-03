@@ -6,19 +6,23 @@
     <title>MarkiThon Admin</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <meta property="og:image" content="/assets/og-image.jpg">
-    <link rel="stylesheet" href="/css/sa-shell.css?v=topmenu1">
-    <link rel="stylesheet" href="/css/sa-cards.css?v=sa10">
-    <link rel="stylesheet" href="/css/sa-panels.css?v=pass3">
-    <link rel="stylesheet" href="/css/sa-shops.css?v=sa19">
-    <link rel="stylesheet" href="/css/sa-shop-page.css?v=sa15">
-    <link rel="stylesheet" href="/css/sa-products.css?v=saProd1">
-    <link rel="stylesheet" href="/css/sa-orders.css?v=sa1">
-    <link rel="stylesheet" href="/css/sa-customers.css?v=sa1">
-    <link rel="stylesheet" href="/css/sa-categories.css?v=catmodal3">
-    <link rel="stylesheet" href="/css/sa-category-modal.css?v=catmodal3">
-    <link rel="stylesheet" href="/css/sa-tickets.css?v=sa2">
-    <link rel="stylesheet" href="/css/sa-cms.css?v=cms14">
-    <link rel="stylesheet" href="/css/sa-subscriptions.css?v=sub1">
+    <link rel="stylesheet" href="/css/admin/shell/shell.css?v=fold1">
+    <link rel="stylesheet" href="/css/admin/shell/cards.css?v=fold1">
+    <link rel="stylesheet" href="/css/admin/shell/panels.css?v=fold1">
+    <link rel="stylesheet" href="/css/admin/shops/shops.css?v=fold1">
+    <link rel="stylesheet" href="/css/admin/shops/page.css?v=crockpro1">
+    <link rel="stylesheet" href="/css/admin/products/products.css?v=fold1">
+    <link rel="stylesheet" href="/css/admin/orders/orders.css?v=fold1">
+    <link rel="stylesheet" href="/css/admin/customers/customers.css?v=fold1">
+    <link rel="stylesheet" href="/css/admin/categories/categories.css?v=ex2">
+    <link rel="stylesheet" href="/css/admin/categories/modal.css?v=fold1">
+    <link rel="stylesheet" href="/css/admin-explore-categories.css?v=ex1">
+    <link rel="stylesheet" href="/css/admin/tickets/tickets.css?v=fold1">
+    <link rel="stylesheet" href="/css/admin/cms/cms.css?v=fold1">
+    <link rel="stylesheet" href="/css/admin/subscriptions/subscriptions.css?v=row1">
+    <link rel="stylesheet" href="/css/admin/subscriptions/renewal.css?v=row1">
+    <link rel="stylesheet" href="/css/admin/policies/policies.css?v=fold1">
+    <link rel="stylesheet" href="/css/admin/broadcast/broadcast.css?v=fold1">
     <link rel="stylesheet" href="/css/password-toggle.css?v=pw1">
 </head>
 <body>
@@ -29,47 +33,62 @@
             <div id="saView"></div>
         </div>
     </div>
-    <script src="/js/cloud-config.js?v=cloud1"></script>
+    <script src="/js/cloud-config.js?v=apihost1"></script>
     <script src="/js/api-base.js?v=cloud1"></script>
-    <script src="/js/sa-nav.js?v=topmenu1"></script>
-    <script src="/js/sa-top-menu.js?v=topmenu1"></script>
-    <script src="/js/sa-admin-toast.js?v=topmenu1"></script>
-    <script src="/js/sa-stats.js?v=sa6"></script>
-    <script src="/js/sa-charts.js?v=sa5"></script>
-    <script src="/js/sa-tables.js?v=sa5"></script>
-    <script src="/js/sa-side.js?v=sa5"></script>
-    <script src="/js/sa-pages.js?v=sub1"></script>
-    <script src="/js/sa-shops.js?v=logo2"></script>
-    <script src="/js/sa-vendors.js?v=vend1"></script>
-    <script src="/js/sa-shop-form.js?v=sa14"></script>
-    <script src="/js/sa-shop-page.js?v=pro2"></script>
-    <script src="/js/sa-products.js?v=saProd1"></script>
-    <script src="/js/sa-product-form.js?v=saProd1"></script>
-    <script src="/js/sa-orders.js?v=saLive1"></script>
-    <script src="/js/sa-order-form.js?v=sa1"></script>
-    <script src="/js/sa-customers.js?v=saLive1"></script>
-    <script src="/js/sa-customer-form.js?v=sa1"></script>
-    <script src="/js/sa-categories.js?v=catmodal3"></script>
-    <script src="/js/sa-category-tags.js?v=catmodal3"></script>
-    <script src="/js/sa-category-form.js?v=catmodal3"></script>
-    <script src="/js/sa-tickets.js?v=sa2"></script>
-    <script src="/js/sa-ticket-form.js?v=sa2"></script>
-    <script src="/js/sa-ticket-page.js?v=sa1"></script>
-    <script src="/js/sa-cms.js?v=cms10"></script>
-    <script src="/js/sa-cms-panels.js?v=cms12"></script>
-    <script src="/js/sa-cms-ads.js?v=ads2"></script>
-    <script src="/js/sa-cms-preview.js?v=cms5"></script>
-    <script src="/js/sa-cms-home.js?v=home4"></script>
-    <script src="/js/sa-cms-footer.js?v=foot2"></script>
-    <script src="/js/sa-cms-pages.js?v=pages2"></script>
-    <script src="/js/sa-cms-seo.js?v=seo1"></script>
-    <script src="/js/sa-cms-form.js?v=cms8"></script>
-    <script src="/js/sa-subscriptions-view.js?v=sub1"></script>
-    <script src="/js/sa-subscriptions.js?v=sub1"></script>
-    <script src="/js/sa-admin-avatar.js?v=topmenu1"></script>
-    <script src="/js/sa-admin-pass.js?v=prof5"></script>
+    <script src="/js/escape-html.js?v=sec1"></script>
+    <script src="/js/admin/shell/nav.js?v=ex1"></script>
+    <script src="/js/admin/shell/top-menu.js?v=fold1"></script>
+    <script src="/js/admin/shell/toast.js?v=fold1"></script>
+    <script src="/js/admin/shell/stats.js?v=fold1"></script>
+    <script src="/js/admin/shell/charts.js?v=fold1"></script>
+    <script src="/js/admin/shell/tables.js?v=fold1"></script>
+    <script src="/js/admin/shell/side.js?v=fold1"></script>
+    <script src="/js/admin/shell/pages.js?v=ex1"></script>
+    <script src="/js/admin/shops/shops.js?v=fold1"></script>
+    <script src="/js/admin/shops/vendors.js?v=fold1"></script>
+    <script src="/js/admin/shops/form.js?v=fold1"></script>
+    <script src="/js/admin/shops/page-helpers.js?v=crockpro1"></script>
+    <script src="/js/admin/shops/page-view.js?v=crockpro1"></script>
+    <script src="/js/admin/shops/page.js?v=subexp1"></script>
+    <script src="/js/admin/products/products.js?v=fold1"></script>
+    <script src="/js/admin/products/form.js?v=fold1"></script>
+    <script src="/js/admin/orders/orders.js?v=fold1"></script>
+    <script src="/js/admin/orders/form.js?v=fold1"></script>
+    <script src="/js/admin/customers/customers.js?v=fold1"></script>
+    <script src="/js/admin/customers/form.js?v=fold1"></script>
+    <script src="/js/admin/categories/categories.js?v=crock1"></script>
+    <script src="/js/admin/categories/tags.js?v=fold1"></script>
+    <script src="/js/admin/categories/form.js?v=fold1"></script>
+    <script src="/js/admin/categories/explore-link.js?v=ex2"></script>
+    <script src="/js/admin-explore-form.js?v=ex2"></script>
+    <script src="/js/admin-explore-categories.js?v=ex2"></script>
+    <script src="/js/admin/tickets/tickets.js?v=fold1"></script>
+    <script src="/js/admin/tickets/form.js?v=fold1"></script>
+    <script src="/js/admin/tickets/page.js?v=fold1"></script>
+    <script src="/js/admin/cms/cms.js?v=fold1"></script>
+    <script src="/js/admin/cms/panels.js?v=fold1"></script>
+    <script src="/js/admin/cms/ads.js?v=fold1"></script>
+    <script src="/js/admin/cms/preview.js?v=fold1"></script>
+    <script src="/js/admin/cms/home.js?v=fold1"></script>
+    <script src="/js/admin/cms/footer.js?v=fold1"></script>
+    <script src="/js/admin/cms/pages.js?v=fold1"></script>
+    <script src="/js/admin/cms/seo.js?v=fold1"></script>
+    <script src="/js/admin/cms/form.js?v=fold1"></script>
+    <script src="/js/admin/subscriptions/view.js?v=row1"></script>
+    <script src="/js/admin/subscriptions/subscriptions.js?v=row2"></script>
+    <script src="/js/admin/subscriptions/renewal.js?v=row1"></script>
+    <script src="/js/admin/subscriptions/table.js?v=row1"></script>
+    <script src="/js/admin/subscriptions/modals.js?v=row1"></script>
+    <script src="/js/admin/policies/policies.js?v=fold1"></script>
+    <script src="/js/admin/broadcast/broadcast.js?v=fold1"></script>
+    <script src="/js/admin/broadcast/groups.js?v=fold1"></script>
+    <script src="/js/admin/broadcast/composer.js?v=fold1"></script>
+    <script src="/js/admin/broadcast/logs.js?v=fold1"></script>
+    <script src="/js/admin/policies/form.js?v=fold1"></script>
+    <script src="/js/admin/profile/avatar.js?v=fold1"></script>
+    <script src="/js/admin/profile/pass.js?v=fold1"></script>
     <script src="/js/password-toggle.js?v=pw1"></script>
-    <script src="/js/sa-app.js?v=sub1"></script>
-    <script src="/js/sa-auth-gate.js?v=who3"></script>
+    <script src="/js/admin/shell/app.js?v=ex1"></script>
+    <script src="/js/admin/shell/auth-gate.js?v=fold1"></script>
 </body>
 </html>

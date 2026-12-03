@@ -25,8 +25,9 @@ function mapLine(item, product) {
     };
 }
 
-async function loadSoldLines(from, to) {
+async function loadSoldLines(from, to, shopId) {
     const where = createdBetween(from, to);
+    if (shopId) where.ShopId = shopId;
     const [wholesale, retail] = await Promise.all([
         WholesaleOrderItem.findAll({
             include: [

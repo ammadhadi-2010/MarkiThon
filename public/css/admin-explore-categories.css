@@ -1,0 +1,57 @@
+.sa-ex-table { overflow-x: auto; }
+.sa-ex-thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #10182c;
+    display: grid;
+    place-items: center;
+}
+.sa-ex-thumb img { width: 56px; height: 56px; object-fit: cover; display: block; }
+.sa-ex-ph {
+    color: #93c5fd;
+    font-weight: 700;
+}
+.sa-ex-ok, .sa-ex-off {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 3px 8px;
+    font-size: 12px;
+}
+.sa-ex-ok { background: rgba(22, 163, 74, 0.2); color: #86efac; }
+.sa-ex-off { background: rgba(148, 163, 184, 0.16); color: #94a3b8; }
+.sa-ex-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.sa-ex-edit, .sa-ex-del {
+    border: 0;
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    color: #fff;
+}
+.sa-ex-edit { background: #2563eb; }
+.sa-ex-del { background: #dc2626; }
+.sa-ex-cards { display: none; }
+.sa-ex-preview {
+    min-height: 80px;
+    margin: 8px 0;
+    background: #10182c;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.sa-ex-preview img { width: 100%; height: 140px; object-fit: cover; display: block; }
+.sa-ex-check { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+@media (max-width: 800px) {
+    .sa-ex-table { display: none; }
+    .sa-ex-cards { display: grid; gap: 10px; }
+    .sa-ex-card {
+        display: grid;
+        grid-template-columns: 56px 1fr;
+        gap: 10px;
+        padding: 10px;
+        background: #10182c;
+        border-radius: 12px;
+        border: 1px solid var(--sa-line, rgba(59, 130, 246, 0.2));
+    }
+    .sa-ex-card .sa-ex-acts { grid-column: 1 / -1; }
+}

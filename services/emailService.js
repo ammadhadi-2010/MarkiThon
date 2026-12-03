@@ -1,49 +1,78 @@
 const nodemailer = require('nodemailer');
 
+function stripEnv(value) {
+    return String(value || '').trim().replace(/^["']|["']$/g, '');
+}
+
+function envUser() {
+    return stripEnv(process.env.EMAIL_USER);
+}
+
 function envPass() {
-    return String(process.env.EMAIL_PASS || '').replace(/\s+/g, '');
+    return stripEnv(process.env.EMAIL_PASS).replace(/\s+/g, '');
 }
 
 function fromAddress() {
-    return process.env.EMAIL_FROM
-        || `MarkiThon Marketplace <${process.env.EMAIL_USER || 'noreply@markithon.com'}>`;
+    const from = stripEnv(process.env.EMAIL_FROM);
+    if (from) return from;
+    const user = envUser() || 'noreply@markithon.com';
+    return `MarkiThon Marketplace <${user}>`;
 }
 
 function smtpReady() {
-    return Boolean(process.env.EMAIL_USER && envPass());
+    return Boolean(envUser() && envPass());
 }
 
 function createTransport() {
     if (!smtpReady()) return null;
+    const user = envUser();
+    const pass = envPass();
+    const service = String(process.env.EMAIL_SERVICE || 'gmail').trim().toLowerCase();
+    if (service === 'gmail') {
+        return nodemailer.createTransport({
+            service: 'gmail',
+            auth: { user, pass }
+        });
+    }
     return nodemailer.createTransport({
         host: process.env.EMAIL_HOST || 'smtp.gmail.com',
         port: Number(process.env.EMAIL_PORT || 465),
         secure: process.env.EMAIL_SECURE !== '0',
-        auth: {
-            user: process.env.EMAIL_USER,
-            pass: envPass()
-        }
+        auth: { user, pass }
     });
 }
 
 async function sendMail({ to, subject, html, text }) {
     const email = String(to || '').trim();
     if (!email || !email.includes('@')) {
+        console.error('[email] missing recipient');
         return { skipped: true, reason: 'missing_email' };
     }
     const transporter = createTransport();
     if (!transporter) {
-        console.warn('[email] SMTP not configured. Skipping send to', email);
+        console.error('[email] SMTP not configured. Set EMAIL_USER and EMAIL_PASS. Skipped', email);
         return { skipped: true, reason: 'not_configured' };
     }
-    const info = await transporter.sendMail({
-        from: fromAddress(),
-        to: email,
-        subject,
-        html,
-        text: text || subject
-    });
-    return { ok: true, messageId: info.messageId };
+    try {
+        const info = await transporter.sendMail({
+            from: fromAddress(),
+            to: email,
+            subject,
+            html,
+            text: text || subject
+        });
+        console.info('[email] sent', subject, 'to', email, info.messageId || '');
+        return { ok: true, messageId: info.messageId };
+    } catch (error) {
+        console.error('[email] SMTP failed', {
+            to: email,
+            subject,
+            code: error && error.code,
+            response: error && error.response,
+            message: error && error.message
+        });
+        throw error;
+    }
 }
 
 function escapeHtml(value) {

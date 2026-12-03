@@ -38,7 +38,9 @@ function cookieFlags(maxAge) {
     if (isProd) {
         parts.push('Secure');
         parts.push('SameSite=None');
-        const domain = cookieDomain();
+        const domain = typeof cookieDomain === 'function'
+            ? String(cookieDomain() || '').trim()
+            : String(cookieDomain || '').trim();
         if (domain) parts.push('Domain=' + domain);
     } else {
         parts.push('SameSite=Lax');

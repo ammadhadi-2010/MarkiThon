@@ -3,6 +3,8 @@ const BuyerAccount = require('../models/BuyerAccount');
 const { hashPassword, matchPassword, cleanEmail, validEmail } = require('../utils/authCrypto');
 const { resolveAccountName } = require('../utils/authName');
 const { signAuth, setAuthCookie } = require('../utils/authToken');
+const { findByEmail } = require('../utils/findByEmail');
+const { sendPasswordResetEmail } = require('../services/emailService');
 
 function publicCustomer(row) {
     const buyer = row.toJSON ? row.toJSON() : row;
@@ -29,7 +31,7 @@ async function customerRegister(req, res) {
         if (!validEmail(email)) return res.status(400).json({ message: 'Enter a valid email address.' });
         const name = resolveAccountName(req.body.name, email);
         if (password.length < 6) return res.status(400).json({ message: 'Use a password of at least 6 characters.' });
-        const existing = await BuyerAccount.findOne({ where: { email } });
+        const existing = await findByEmail(BuyerAccount, email);
         if (existing) return res.status(409).json({ message: 'An account already exists for this email.' });
         const buyer = await BuyerAccount.create({
             name,
@@ -49,7 +51,7 @@ async function customerLogin(req, res) {
     try {
         const email = cleanEmail(req.body.email);
         const password = String(req.body.password || '');
-        const buyer = await BuyerAccount.findOne({ where: { email } });
+        const buyer = await findByEmail(BuyerAccount, email);
         if (!buyer || buyer.role !== 'buyer') {
             return res.status(401).json({ message: 'Invalid email or password.' });
         }
@@ -68,29 +70,30 @@ async function customerForgot(req, res) {
     try {
         const email = cleanEmail(req.body.email);
         if (!validEmail(email)) return res.status(400).json({ message: 'Enter a valid email address.' });
-        const buyer = await BuyerAccount.findOne({ where: { email } });
+        const buyer = await findByEmail(BuyerAccount, email);
         if (!buyer || !buyer.password) {
-            return res.status(200).json({ message: 'If an account exists, a reset code is ready.' });
+            return res.status(200).json({ message: 'If an account exists, a reset email has been sent.' });
         }
         const resetToken = crypto.randomBytes(16).toString('hex');
         const preferences = Object.assign({}, buyer.preferences || {}, {
             resetToken,
             resetExpires: Date.now() + (60 * 60 * 1000)
         });
-        buyer.preferences = preferences;
+        buyer.set('preferences', preferences);
+        buyer.changed('preferences', true);
         await buyer.save();
-        try {
-            const { sendPasswordResetEmail } = require('../services/emailService');
-            await sendPasswordResetEmail(email, resetToken);
-        } catch (mailError) {
-            console.error('[email] password reset:', mailError.message || mailError);
+        const sent = await sendPasswordResetEmail(buyer.email || email, resetToken);
+        if (!sent || sent.skipped) {
+            console.error('[email] password reset skipped:', sent && sent.reason);
+            return res.status(503).json({ message: 'Could not send the reset email. Try again later.' });
         }
         return res.status(200).json({
             message: 'If an account exists, a reset email has been sent.',
             resetToken: process.env.NODE_ENV === 'development' ? resetToken : undefined
         });
     } catch (error) {
-        return res.status(500).json({ message: 'Could not start password reset.' });
+        console.error('[email] password reset failed:', error && error.message ? error.message : error);
+        return res.status(503).json({ message: 'Could not send the reset email. Try again later.' });
     }
 }
 
@@ -101,13 +104,14 @@ async function customerReset(req, res) {
         const password = String(req.body.password || '');
         if (!validEmail(email)) return res.status(400).json({ message: 'Enter a valid email address.' });
         if (password.length < 6) return res.status(400).json({ message: 'Use a password of at least 6 characters.' });
-        const buyer = await BuyerAccount.findOne({ where: { email } });
+        const buyer = await findByEmail(BuyerAccount, email);
         const prefs = (buyer && buyer.preferences) || {};
         if (!buyer || prefs.resetToken !== resetToken || Number(prefs.resetExpires || 0) < Date.now()) {
             return res.status(400).json({ message: 'This reset code is invalid or expired.' });
         }
         buyer.password = await hashPassword(password);
-        buyer.preferences = Object.assign({}, prefs, { resetToken: '', resetExpires: 0 });
+        buyer.set('preferences', Object.assign({}, prefs, { resetToken: '', resetExpires: 0 }));
+        buyer.changed('preferences', true);
         await buyer.save();
         return sendCustomer(res, buyer);
     } catch (error) {

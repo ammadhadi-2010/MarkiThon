@@ -39,5 +39,5 @@ module.exports = {
     API_URL,
     isProd,
     corsOrigins: defaultOrigins(),
-    cookieDomain: cookieDomain()
+    cookieDomain
 };

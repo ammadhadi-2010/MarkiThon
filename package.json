@@ -10,7 +10,9 @@
         "deploy:check": "node -e \"require('./config/cloudEnv'); console.log('Deploy env OK')\"",
         "purge:dup-products": "node scripts/purge-duplicate-products.js",
         "purge:dup-products:dry": "node scripts/purge-duplicate-products.js --dry-run",
-        "seed:admin": "node scripts/createAdmin.js"
+        "seed:admin": "node scripts/createAdmin.js",
+        "cleanup:ammad": "node scripts/cleanupAmmadAccounts.js",
+        "cleanup:ammad:apply": "node scripts/cleanupAmmadAccounts.js --apply"
     },
     "engines": {
         "node": ">=18"

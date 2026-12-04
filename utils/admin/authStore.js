@@ -5,6 +5,7 @@ const { safeAdminAvatarUrl } = require('./avatar');
 
 const file = path.join(__dirname, '../../data/admin-auth.json');
 
+const { PLATFORM_ADMIN_EMAILS, isPlatformAdminEmail } = require('../platformEmails');
 const OFFICIAL_ADMIN_EMAIL = 'admin@markithon.com';
 
 async function seedAdmins() {
@@ -28,19 +29,23 @@ async function seedAdmins() {
 
 async function ensureOfficialAdmin() {
     const store = await readAdmins();
-    const shopkeeperEmail = 'markithon.official@gmail.com';
-    const stripped = store.users.filter((row) => cleanEmail(row.email) !== shopkeeperEmail);
-    let changed = stripped.length !== store.users.length;
-    store.users = stripped;
-    let user = store.users.find((row) => row.email === OFFICIAL_ADMIN_EMAIL);
-    if (!user) {
-        const bootstrap = String(process.env.ADMIN_BOOTSTRAP_PASSWORD || process.env.ADMIN_PASSWORD || '').trim()
-            || 'Admin@MarkiThon2026';
+    let changed = false;
+    const bootstrap = String(process.env.ADMIN_BOOTSTRAP_PASSWORD || process.env.ADMIN_PASSWORD || '').trim()
+        || 'Admin@MarkiThon2026';
+    for (const email of PLATFORM_ADMIN_EMAILS) {
+        let user = store.users.find((row) => cleanEmail(row.email) === email);
+        if (user) {
+            if (user.role !== 'admin') {
+                user.role = 'admin';
+                changed = true;
+            }
+            continue;
+        }
         store.users.unshift({
-            id: 'admin-1',
+            id: email === OFFICIAL_ADMIN_EMAIL ? 'admin-1' : 'admin-' + email.split('@')[0],
             role: 'admin',
             name: 'Super Admin',
-            email: OFFICIAL_ADMIN_EMAIL,
+            email,
             password: await hashPassword(bootstrap)
         });
         changed = true;
@@ -206,5 +211,6 @@ module.exports = {
     changeAdminPassword,
     updateAdminProfile,
     upsertSuperAdmin,
-    OFFICIAL_ADMIN_EMAIL
+    OFFICIAL_ADMIN_EMAIL,
+    isPlatformAdminEmail
 };

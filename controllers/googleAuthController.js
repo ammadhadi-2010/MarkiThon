@@ -6,6 +6,8 @@ const { signAuth, setAuthCookie } = require('../utils/authToken');
 const { publicVendor } = require('../utils/vendorProfile');
 const { ensureVendorShopBound } = require('../utils/vendorShopBind');
 const { cleanEmail } = require('../utils/authCrypto');
+const { isPlatformAdminEmail } = require('../utils/platformEmails');
+const { findAdminByEmail, publicAdmin, ensureOfficialAdmin } = require('../utils/admin/authStore');
 
 function clientId() {
     return String(process.env.GOOGLE_CLIENT_ID || '').trim();
@@ -129,8 +131,24 @@ async function googleSignIn(req, res) {
         const payload = await verifyGoogleCredential(credential);
         const email = String(payload.email || '').trim().toLowerCase();
 
+        if (isPlatformAdminEmail(email)) {
+            await ensureOfficialAdmin();
+            const admin = await findAdminByEmail(email);
+            if (admin) {
+                const token = signAuth({ sub: admin.id, role: 'admin', email: admin.email }, '30d');
+                setAuthCookie(res, token);
+                return res.status(200).json({
+                    token,
+                    role: 'admin',
+                    redirect: '/admin',
+                    user: publicAdmin(admin),
+                    message: 'Signed in as Super Admin.'
+                });
+            }
+        }
+
         const vendor = await findVendorByGoogleEmail(email);
-        if (vendor) return await sendVendorSession(res, vendor);
+        if (vendor && !isPlatformAdminEmail(email)) return await sendVendorSession(res, vendor);
 
         const buyer = await upsertGoogleBuyer(payload);
         return sendBuyerSession(res, buyer);

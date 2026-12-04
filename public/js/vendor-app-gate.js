@@ -6,9 +6,21 @@
         || path === '/return-vouchers' || path.indexOf('/return-vouchers/') === 0;
     if (!needsApproval) return;
 
-    const token = localStorage.getItem('mtAuthToken:vendor')
+    const token = localStorage.getItem('mtAuthToken:admin')
+        || localStorage.getItem('mtAuthToken:vendor')
         || localStorage.getItem('mtAuthToken')
         || '';
+    try {
+        if (token && token.indexOf('.') > 0) {
+            const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+            if (payload && payload.role === 'admin') {
+                location.replace('/admin');
+                return;
+            }
+        }
+    } catch (error) {
+        /* Continue with shopkeeper session check. */
+    }
     const headers = {};
     if (token) headers.Authorization = 'Bearer ' + token;
 

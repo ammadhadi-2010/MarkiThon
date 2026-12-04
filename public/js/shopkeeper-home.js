@@ -6,9 +6,18 @@
         || path.indexOf('/product/') === 0;
     if (skip) return;
 
-    const token = localStorage.getItem('mtAuthToken:vendor')
+    const token = localStorage.getItem('mtAuthToken:admin')
+        || localStorage.getItem('mtAuthToken:vendor')
         || localStorage.getItem('mtAuthToken')
         || '';
+    try {
+        if (token && token.indexOf('.') > 0) {
+            const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+            if (payload && payload.role === 'admin') return;
+        }
+    } catch (error) {
+        /* Continue with shopkeeper home check. */
+    }
     const headers = {};
     if (token) headers.Authorization = 'Bearer ' + token;
     const url = typeof apiUrl === 'function' ? apiUrl('/api/auth/vendor/me') : '/api/auth/vendor/me';

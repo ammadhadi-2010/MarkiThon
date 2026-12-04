@@ -94,33 +94,16 @@ function randomChallenge() {
     return crypto.randomBytes(32).toString('base64url');
 }
 
-const OFFICIAL_SHOPKEEPER_EMAIL = 'markithon.official@gmail.com';
+const { isPlatformAdminEmail } = require('./platformEmails');
+const OFFICIAL_SHOPKEEPER_EMAIL = 'shopkeeper@markithon.com';
 
 async function ensureOfficialShopkeeper() {
-    const email = OFFICIAL_SHOPKEEPER_EMAIL;
-    const password = await hashPassword('Markithon2010');
-    let row = await VendorAccount.findOne({ where: { email } });
-    if (row) {
-        row.status = 'Active';
-        row.password = password;
-        if (!row.shopName) row.shopName = 'Ammad Hadi Stor';
-        if (!row.ownerName) row.ownerName = 'Ammad Hadi';
-        if (!row.shopId) row.shopId = 1;
-        await row.save();
-        return row;
+    const adminVendors = await VendorAccount.findAll();
+    for (const row of adminVendors) {
+        if (!isPlatformAdminEmail(row.email)) continue;
+        await row.destroy();
     }
-    return VendorAccount.create({
-        shopkeeperId: await nextShopkeeperId(),
-        shopName: 'Ammad Hadi Stor',
-        ownerName: 'Ammad Hadi',
-        email,
-        phone: '03317012010',
-        address: 'Local Market, Pakistan',
-        password,
-        status: 'Active',
-        shopId: 1,
-        biometricEnabled: false
-    });
+    return null;
 }
 
 async function ensureDefaultVendor() {

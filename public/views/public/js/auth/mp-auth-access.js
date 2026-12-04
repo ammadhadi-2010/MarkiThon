@@ -50,10 +50,11 @@ function mpMaybeRedirectShopkeeper(user, force) {
     const row = user || (typeof mpMenuSessionUser === 'function' ? mpMenuSessionUser() : null);
     if (!mpIsActiveShopkeeper(row)) return false;
     const path = String(location.pathname || '/');
-    const onApp = path === '/app' || path.indexOf('/app/') === 0;
+    const onApp = path === '/app' || path.indexOf('/app/') === 0
+        || path === '/dashboard' || path.indexOf('/dashboard/') === 0;
     if (onApp) return false;
     if (!force && !mpShopkeeperLaunchPath(path)) return false;
-    location.replace('/app');
+    location.replace('/dashboard');
     return true;
 }
 
@@ -135,9 +136,10 @@ function mpApplyBuyerSession(data) {
     if (asVendor && mpApplyVendorSession(data)) {
         if (typeof mpCloseAuth === 'function') mpCloseAuth();
         if (typeof mpPaintAuth === 'function') mpPaintAuth();
-        const goApp = data.redirect === '/app' || mpIsActiveShopkeeper(data.user);
+        const goApp = data.redirect === '/app' || data.redirect === '/dashboard'
+            || mpIsActiveShopkeeper(data.user);
         if (goApp) {
-            location.assign('/app');
+            location.assign('/dashboard');
             return;
         }
         return;

@@ -45,12 +45,12 @@ function pwaEnsurePrompt() {
             <div class="pwa-install-head">
                 <img class="pwa-install-logo" src="/logo192.png" alt="MarkiThon" width="64" height="64">
                 <div>
-                    <h2 id="pwaInstallTitle">Install MarkiThon App</h2>
-                    <p>MarkiThon · Local Shops, Global Reach</p>
+                    <h2 id="pwaInstallTitle">Install Shop Dashboard</h2>
+                    <p>Ammad Hadi Stor · MarkiThon POS</p>
                 </div>
             </div>
             <p class="pwa-install-copy">
-                Get fast access to POS, Inventory, and Marketplace right from your Desktop or Mobile home screen.
+                Add the shopkeeper dashboard to your home screen. It opens on Dashboard online or offline.
             </p>
             <div class="pwa-install-actions">
                 <button type="button" class="pwa-install-now" id="pwaInstallNow">Install Now</button>

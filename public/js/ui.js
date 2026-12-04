@@ -166,9 +166,9 @@ function bootAdminPath() {
         return;
     }
     showView('dashboard', { skipPath: true });
-    if (location.pathname === '/' || location.pathname === '/index.html') {
-        history.replaceState({ view: 'dashboard' }, '', '/dashboard');
-    }
+    const home = location.pathname === '/' || location.pathname === '/index.html'
+        || location.pathname === '/app' || location.pathname === '/app/';
+    if (home) history.replaceState({ view: 'dashboard' }, '', '/dashboard');
 }
 
 function renderNav() {

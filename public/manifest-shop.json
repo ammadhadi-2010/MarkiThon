@@ -1,0 +1,26 @@
+{
+  "id": "/dashboard",
+  "name": "MarkiThon Shopkeeper",
+  "short_name": "MarkiThon POS",
+  "description": "Shopkeeper dashboard, POS, and inventory for Ammad Hadi Stor on MarkiThon.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/logo192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -73,7 +73,7 @@ async function unifiedLogin(req, res) {
                 return res.status(200).json({
                     token,
                     role: 'shopkeeper',
-                    redirect: '/app',
+                    redirect: '/dashboard',
                     user: publicVendor(vendor),
                     shopId,
                     message: 'Signed in as shopkeeper.'

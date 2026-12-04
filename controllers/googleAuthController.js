@@ -61,7 +61,7 @@ async function sendVendorSession(res, vendor) {
     return res.status(200).json({
         token,
         role: 'shopkeeper',
-        redirect: '/app',
+        redirect: '/dashboard',
         user,
         shopId,
         shopName: user.shopName,

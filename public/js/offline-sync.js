@@ -1,10 +1,21 @@
 function paintNetBadge() {
     const el = document.getElementById('netBadge');
-    if (!el) return;
     const online = navigator.onLine;
-    el.textContent = online ? 'Online' : 'Offline Mode';
-    el.classList.toggle('online', online);
-    el.classList.toggle('offline', !online);
+    if (el) {
+        el.textContent = online ? 'Online' : 'Offline Mode';
+        el.classList.toggle('online', online);
+        el.classList.toggle('offline', !online);
+    }
+    let bar = document.getElementById('mtOfflineBar');
+    if (!bar) {
+        bar = document.createElement('p');
+        bar.id = 'mtOfflineBar';
+        bar.className = 'mt-offline-bar';
+        bar.setAttribute('role', 'status');
+        document.body.insertBefore(bar, document.body.firstChild);
+    }
+    bar.hidden = online;
+    bar.textContent = 'You are offline. The dashboard is available on this device. Server actions wait until you are back online.';
 }
 
 async function flushOfflineQueue() {

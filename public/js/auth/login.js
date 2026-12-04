@@ -22,7 +22,7 @@ function authLoginRedirect(data) {
         location.assign(next);
         return;
     }
-    location.assign(data.redirect || (data.role === 'admin' ? '/admin' : data.role === 'shopkeeper' ? '/app' : '/'));
+    location.assign(data.redirect || (data.role === 'admin' ? '/admin' : data.role === 'shopkeeper' ? '/dashboard' : '/'));
 }
 
 function authShowUnauthorized() {

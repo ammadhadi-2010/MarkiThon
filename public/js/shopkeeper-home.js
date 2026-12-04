@@ -1,10 +1,25 @@
 (function shopkeeperHome() {
     const path = String(location.pathname || '/');
     const skip = path === '/app' || path.indexOf('/app/') === 0
+        || path === '/dashboard' || path.indexOf('/dashboard/') === 0
         || path === '/admin' || path.indexOf('/admin') === 0
         || path.indexOf('/store/') === 0
         || path.indexOf('/product/') === 0;
     if (skip) return;
+
+    function localApproved() {
+        try {
+            const user = JSON.parse(localStorage.getItem('mtVendorUser')
+                || localStorage.getItem('vendor') || '{}');
+            return user.status === 'Active' || user.isApproved === true;
+        } catch (error) {
+            return false;
+        }
+    }
+    if (localApproved()) {
+        location.replace('/dashboard');
+        return;
+    }
 
     const token = localStorage.getItem('mtAuthToken:admin')
         || localStorage.getItem('mtAuthToken:vendor')
@@ -42,7 +57,7 @@
             } catch (error) {
                 /* Ignore quota errors. */
             }
-            location.replace('/app');
+            location.replace('/dashboard');
         })
         .catch(() => {});
 }());

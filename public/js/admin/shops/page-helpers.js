@@ -32,7 +32,20 @@ function saProTags(label, items) {
     }</div></div>`;
 }
 
+function saIsCrockeryShop(profile) {
+    return String((profile && profile.shopType) || '').trim().toLowerCase() === 'crockery';
+}
+
+function saProShopTypeTags(profile) {
+    const list = Array.isArray(profile.productTypes) ? profile.productTypes.filter(Boolean) : [];
+    if (saIsCrockeryShop(profile)) return saProTags('Product Types / Categories', list);
+    const skip = ['crockery', 'steel bartan', 'kitchen ware'];
+    const filtered = list.filter((name) => skip.indexOf(String(name).toLowerCase()) === -1);
+    return saProTags('Product Types / Categories', filtered);
+}
+
 function saProCrockery(profile) {
+    if (!saIsCrockeryShop(profile)) return '';
     const block = profile.crockery || {};
     const lines = Array.isArray(block.lines) && block.lines.length
         ? block.lines

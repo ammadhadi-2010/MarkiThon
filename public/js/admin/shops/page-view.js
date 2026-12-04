@@ -48,7 +48,7 @@ function saPaintShopPage(shop, metrics) {
                 ${saProRow('Shop SKU', profile.shopSku)}
                 ${saProRow('Shop Type', profile.shopType)}
                 ${saProRow('Business Type', profile.businessType)}
-                ${saProTags('Product Types / Categories', profile.productTypes)}
+                ${saProShopTypeTags(profile)}
                 ${saProCrockery(profile)}
                 ${saProRow('Status', shop.status)}
                 ${saProRow('Setup', profile.setup)}

@@ -15,7 +15,8 @@
             || value === '/expenses' || value.indexOf('/expenses/') === 0
             || value === '/return-vouchers' || value.indexOf('/return-vouchers/') === 0
             || value === '/vendor/dashboard' || value.indexOf('/vendor/dashboard/') === 0
-            || value === '/index.html';
+            || value === '/index.html'
+            || value === '/online-store/products' || value.indexOf('/online-store/products') === 0;
     }
 
     function vendorToken() {
@@ -30,7 +31,9 @@
         try {
             const user = JSON.parse(localStorage.getItem('mtVendorUser')
                 || localStorage.getItem('vendor') || '{}');
-            return user.status === 'Active' || user.isApproved === true;
+            if (user.opsUnlocked === true) return true;
+            return (user.status === 'Active' || user.isApproved === true)
+                && user.isSetupCompleted === true;
         } catch (error) {
             return false;
         }
@@ -68,8 +71,10 @@
         .then(({ response, data }) => {
             if (response.ok && data.user) {
                 if (typeof shopApplyApproval === 'function') shopApplyApproval(data.user);
-                const active = data.user.status === 'Active' || data.user.isApproved === true;
-                if (active) return;
+                const unlocked = data.user.opsUnlocked === true
+                    || ((data.user.status === 'Active' || data.user.isApproved === true)
+                        && data.user.isSetupCompleted === true);
+                if (unlocked) return;
                 if (isShopOpPath(location.pathname)) location.replace('/settings');
                 return;
             }

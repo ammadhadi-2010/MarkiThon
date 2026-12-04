@@ -1,6 +1,6 @@
 (function shopApprovalGate() {
-    const NOTICE = 'Pending Admin Approval. Only Profile Settings is available until an admin approves your shop.';
-    let liveStatus = '';
+    const NOTICE = 'You remain a visitor until you submit your shopkeeper profile and an admin approves it. Only Profile Settings is available. Inventory stays locked.';
+    let liveOps = null;
 
     function decodeJwt(token) {
         try {
@@ -37,19 +37,29 @@
         return Boolean(payload && (payload.role === 'vendor' || payload.role === 'shopkeeper'));
     }
 
+    function flagsFromUser(user) {
+        const row = user || {};
+        if (row.opsUnlocked === true) return { approved: true, submitted: true };
+        const approved = row.status === 'Active' || row.isApproved === true;
+        const submitted = row.isSetupCompleted === true;
+        return { approved: Boolean(approved), submitted: Boolean(submitted) };
+    }
+
+    function shopOpsUnlocked() {
+        if (liveOps) return liveOps.approved && liveOps.submitted;
+        const bits = flagsFromUser(storedUser());
+        return bits.approved && bits.submitted;
+    }
+
     function shopIsApproved() {
-        if (liveStatus) return liveStatus === 'Active';
-        const user = storedUser();
-        if (user.status === 'Active' || user.isApproved === true) return true;
-        if (user.status && user.status !== 'Active') return false;
-        const payload = jwtPayload();
-        return Boolean(payload && payload.status === 'Active');
+        return shopOpsUnlocked();
     }
 
     function shopIsPending() {
         const payload = jwtPayload();
-        if (payload && (payload.role === 'customer' || payload.role === 'buyer')) return false;
-        return hasVendorSession() && !shopIsApproved();
+        if (payload && (payload.role === 'customer' || payload.role === 'buyer')
+            && !hasVendorSession()) return false;
+        return hasVendorSession() && !shopOpsUnlocked();
     }
 
     function paintBar() {
@@ -65,6 +75,7 @@
         bar.hidden = !locked;
         bar.textContent = NOTICE;
         document.body.classList.toggle('shop-pending', locked);
+        document.body.classList.toggle('shop-visitor', locked);
     }
 
     function trimNav() {
@@ -85,7 +96,7 @@
 
     function shopApplyApproval(user) {
         if (!user) return;
-        liveStatus = String(user.status || '');
+        liveOps = flagsFromUser(user);
         try {
             localStorage.setItem('vendor', JSON.stringify(user));
             localStorage.setItem('mtVendorUser', JSON.stringify(user));
@@ -111,10 +122,12 @@
     }
 
     window.shopIsApproved = shopIsApproved;
+    window.shopOpsUnlocked = shopOpsUnlocked;
     window.shopIsPending = shopIsPending;
     window.shopGuardView = shopGuardView;
     window.shopApplyApproval = shopApplyApproval;
     window.shopPaintLock = shopPaintLock;
+    window.SHOP_VISITOR_NOTICE = NOTICE;
 
     document.addEventListener('DOMContentLoaded', shopPaintLock);
 }());

@@ -36,7 +36,9 @@ function mpIsActiveShopkeeper(user) {
     if (buyerTok && !vendorTok) return false;
     if (!user) return false;
     if (!mpIsShopkeeperRole(user)) return false;
-    return user.isApproved === true || user.status === 'Active';
+    if (user.opsUnlocked === true) return true;
+    return (user.isApproved === true || user.status === 'Active')
+        && user.isSetupCompleted === true;
 }
 
 function mpShopkeeperLaunchPath(path) {

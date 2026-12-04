@@ -13,6 +13,7 @@ const {
 const { ensureVendorShopBound } = require('../utils/vendorShopBind');
 const { vendorAppHome } = require('../utils/vendorSession');
 const { ensureVendorReferral } = require('../utils/referralCode');
+const { shopOpsFlags, withOpsFlags } = require('../utils/shopOpsAccess');
 const { snapshotForShop } = require('../utils/subscriptionExpiry');
 const { sendWelcomeEmail, queueEmail } = require('../services/emailService');
 
@@ -28,14 +29,16 @@ async function sendVendor(res, vendor, status) {
     }, '30d');
     setAuthCookie(res, token);
     const subscription = await snapshotForShop(shopId).catch(() => null);
-    const pending = vendor.status !== 'Active';
+    vendor.shopId = shopId;
+    const flags = await shopOpsFlags(vendor);
     res.status(status || 200).json({
         token,
         role: 'shopkeeper',
-        redirect: vendorAppHome(vendor),
-        pending,
-        user: publicVendor(vendor),
+        redirect: vendorAppHome(flags),
+        pending: !flags.opsUnlocked,
+        user: withOpsFlags(publicVendor(vendor), flags),
         shopId,
+        accountKind: flags.accountKind,
         subscription,
         serverNow: Date.now()
     });
@@ -101,7 +104,9 @@ async function vendorMe(req, res) {
         const shopId = await ensureVendorShopBound(vendor);
         await ensureVendorReferral(vendor);
         const subscription = await snapshotForShop(shopId || vendor.shopId).catch(() => null);
-        const user = publicVendor(vendor);
+        vendor.shopId = shopId || vendor.shopId;
+        const flags = await shopOpsFlags(vendor);
+        const user = withOpsFlags(publicVendor(vendor), flags);
         if (!user.imageUrl) {
             user.imageUrl = await shopkeeperPhotoUrl(shopId || vendor.shopId);
         }

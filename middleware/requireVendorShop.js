@@ -3,36 +3,36 @@ const VendorAccount = require('../models/VendorAccount');
 const { ensureVendorShopBound } = require('../utils/vendorShopBind');
 const { runWithShopContext } = require('../utils/shopScope');
 const { scrubClientShopId } = require('./tenantGuard');
+const { shopOpsFlags, LOCK_MESSAGE } = require('../utils/shopOpsAccess');
 
 const vendorRole = requireRole('vendor');
 
-/** Require an Active shopkeeper session and bind ShopId into request context. */
+function denyOps(res) {
+    return res.status(403).json({
+        code: 'PENDING_APPROVAL',
+        message: LOCK_MESSAGE
+    });
+}
+
+/** Require submitted + admin-approved shopkeeper before shop operations (inventory, POS). */
 function requireVendorShop(req, res, next) {
     vendorRole(req, res, async () => {
         try {
-            if (req.auth.status && req.auth.status !== 'Active') {
-                return res.status(403).json({
-                    code: 'PENDING_APPROVAL',
-                    message: 'Pending Admin Approval. Shop operations are locked until an admin approves your shop.'
-                });
-            }
             const vendor = await VendorAccount.findByPk(req.auth.sub);
             if (!vendor) {
                 return res.status(401).json({ message: 'Sign in as a shopkeeper to continue.' });
-            }
-            if (vendor.status !== 'Active') {
-                return res.status(403).json({
-                    code: 'PENDING_APPROVAL',
-                    message: 'Pending Admin Approval. Shop operations are locked until an admin approves your shop.'
-                });
             }
             const shopId = await ensureVendorShopBound(vendor);
             if (!shopId) {
                 return res.status(403).json({ message: 'No shop is linked to this account.' });
             }
+            vendor.shopId = shopId;
+            const flags = await shopOpsFlags(vendor);
+            if (!flags.opsUnlocked) return denyOps(res);
             req.auth.shopId = shopId;
             req.shopId = shopId;
             req.vendor = vendor;
+            req.shopOps = flags;
             scrubClientShopId(req);
             return runWithShopContext(shopId, 'vendor', () => next());
         } catch (error) {

@@ -6,7 +6,8 @@ function dashReferralLink(code) {
 function paintDashReferral(user) {
     const host = document.getElementById('dashReferral');
     if (!host) return;
-    const approved = user && (user.status === 'Active' || user.isApproved === true);
+    const approved = user && (user.opsUnlocked === true
+        || ((user.status === 'Active' || user.isApproved === true) && user.isSetupCompleted === true));
     const code = user && (user.referralCode || user.shopkeeperId);
     if (!approved || !code) {
         host.hidden = true;

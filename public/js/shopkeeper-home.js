@@ -15,7 +15,9 @@
         try {
             const user = JSON.parse(localStorage.getItem('mtVendorUser')
                 || localStorage.getItem('vendor') || '{}');
-            return user.status === 'Active' || user.isApproved === true;
+            if (user.opsUnlocked === true) return true;
+            return (user.status === 'Active' || user.isApproved === true)
+                && user.isSetupCompleted === true;
         } catch (error) {
             return false;
         }
@@ -46,8 +48,10 @@
         .then((data) => {
             const user = data && data.user;
             if (!user) return;
-            const active = user.status === 'Active' || user.isApproved === true;
-            if (!active) return;
+            const unlocked = user.opsUnlocked === true
+                || ((user.status === 'Active' || user.isApproved === true)
+                    && user.isSetupCompleted === true);
+            if (!unlocked) return;
             try {
                 localStorage.setItem('vendor', JSON.stringify(user));
                 localStorage.setItem('mtVendorUser', JSON.stringify(user));

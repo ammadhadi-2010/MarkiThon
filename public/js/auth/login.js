@@ -18,8 +18,7 @@ function authLoginRedirect(data) {
         return;
     }
     const shopPending = data.role === 'shopkeeper' && (data.pending
-        || (data.user && data.user.status && data.user.status !== 'Active'
-            && data.user.isApproved !== true));
+        || (data.user && data.user.opsUnlocked !== true));
     if (shopPending) {
         location.assign('/settings');
         return;
@@ -36,7 +35,7 @@ function authShowUnauthorized() {
     const params = new URLSearchParams(location.search);
     const reason = params.get('reason');
     if (reason === 'pending') {
-        authShow('authError', 'Pending Admin Approval. Sign in to finish Profile Settings. Other shop modules unlock after an admin approves your shop.');
+        authShow('authError', 'You remain a visitor until you submit your shopkeeper profile and an admin approves it. Sign in to open Profile Settings.');
         return;
     }
     if (reason !== 'unauthorized') return;

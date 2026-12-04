@@ -3,13 +3,14 @@ const { publicVendor } = require('./vendorProfile');
 const { ensureVendorShopBound } = require('./vendorShopBind');
 const { ensureVendorReferral } = require('./referralCode');
 const { recordAccountLogin } = require('./recordLogin');
+const { shopOpsFlags, withOpsFlags, LOCK_MESSAGE } = require('./shopOpsAccess');
 
-function vendorAppHome(vendor) {
-    return vendor && vendor.status === 'Active' ? '/dashboard' : '/settings';
+function vendorAppHome(flags) {
+    return flags && flags.opsUnlocked ? '/dashboard' : '/settings';
 }
 
 function pendingShopMessage() {
-    return 'Pending Admin Approval. Complete Profile Settings now. Dashboard, Inventory, and POS unlock after an admin approves your shop.';
+    return LOCK_MESSAGE;
 }
 
 async function issueVendorSession(res, vendor, extra) {
@@ -26,18 +27,20 @@ async function issueVendorSession(res, vendor, extra) {
         shopId
     }, '30d');
     setAuthCookie(res, token);
-    const pending = vendor.status !== 'Active';
-    const user = publicVendor(vendor);
+    vendor.shopId = shopId;
+    const flags = await shopOpsFlags(vendor);
+    const user = withOpsFlags(publicVendor(vendor), flags);
+    const pending = !flags.opsUnlocked;
     return res.status(200).json(Object.assign({
         token,
         role: 'shopkeeper',
-        redirect: vendorAppHome(vendor),
+        redirect: vendorAppHome(flags),
         pending,
         user,
         shopId,
         shopName: user.shopName,
         fullName: user.ownerName || user.shopName,
-        accountKind: 'shopkeeper',
+        accountKind: user.accountKind,
         message: pending ? pendingShopMessage() : 'Signed in as shopkeeper.'
     }, pack));
 }

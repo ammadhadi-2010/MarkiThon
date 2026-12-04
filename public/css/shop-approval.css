@@ -13,10 +13,12 @@
 }
 .mt-pending-bar[hidden] { display: none !important; }
 
-body.shop-pending .nav-item[data-view]:not([data-view="settings"]) {
+body.shop-pending .nav-item[data-view]:not([data-view="settings"]),
+body.shop-visitor .nav-item[data-view]:not([data-view="settings"]) {
     display: none !important;
 }
-body.shop-pending .view:not(#view-settings) {
+body.shop-pending .view:not(#view-settings),
+body.shop-visitor .view:not(#view-settings) {
     display: none !important;
 }
 body.shop-pending #invQuickActions,

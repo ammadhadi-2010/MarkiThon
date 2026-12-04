@@ -121,6 +121,8 @@ exports.getStep1 = async (req, res) => {
         data.catalogCategories = categoriesForShop(profile.shopType, profile.productTypes);
         const photo = await shopkeeperPhotoUrl(profile.ShopId);
         if (photo) data.imageUrl = photo;
+        data.accountKind = 'shopkeeper';
+        if (req.vendorToken) data.vendorToken = req.vendorToken;
         res.status(200).json(data);
     } catch (error) {
         res.status(500).json({ message: 'Error fetching shop profile', error: error.message });

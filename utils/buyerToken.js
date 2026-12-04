@@ -22,24 +22,23 @@ function readBuyerToken(header) {
 function publicBuyer(row) {
     const buyer = row.toJSON ? row.toJSON() : row;
     const prefs = buyer.preferences || {};
-    const roleRaw = String(buyer.role || 'buyer').toLowerCase();
-    const isVendor = roleRaw === 'shopkeeper' || roleRaw === 'vendor' || prefs.isVendor === true;
     const name = String(buyer.name || '').trim();
-    const shopName = String(prefs.shopName || '').trim();
     return {
         id: buyer.id,
-        role: isVendor ? 'shopkeeper' : 'customer',
-        isVendor,
-        hasShop: isVendor || Boolean(prefs.hasShop),
+        role: 'customer',
+        accountKind: 'customer',
+        isVendor: false,
+        hasShop: false,
         name,
         fullName: name,
-        shopName,
+        shopName: '',
         email: buyer.email || '',
         phone: buyer.phone || '',
         authProvider: buyer.authProvider,
         imageUrl: prefs.avatar || '',
         verified: Boolean(prefs.verified) || buyer.authProvider === 'google',
-        subtitle: isVendor ? 'Shopkeeper' : 'Account',
+        subtitle: 'Customer',
+        referredByCode: buyer.referredByCode || '',
         preferences: prefs
     };
 }

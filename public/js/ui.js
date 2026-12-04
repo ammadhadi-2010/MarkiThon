@@ -41,6 +41,7 @@ function toggleSidebar(event) {
 }
 
 function showView(name, opts = {}) {
+    if (typeof shopGuardView === 'function') name = shopGuardView(name, opts);
     if (name === 'store' && opts.storeSec === 'customers') {
         showView('customers', opts);
         return;
@@ -173,8 +174,10 @@ function bootAdminPath() {
 
 function renderNav() {
     const nav = document.getElementById('sidebarNav');
-    const active = viewFromPath(location.pathname) || 'dashboard';
-    nav.innerHTML = NAV_ITEMS.map(([id, label]) => `
+    const pending = typeof shopIsPending === 'function' && shopIsPending();
+    const active = pending ? 'settings' : (viewFromPath(location.pathname) || 'dashboard');
+    const items = pending ? NAV_ITEMS.filter((row) => row[0] === 'settings') : NAV_ITEMS;
+    nav.innerHTML = items.map(([id, label]) => `
         <button class="nav-item${id === active ? ' active' : ''}" data-view="${id}" type="button">
             ${label}
         </button>

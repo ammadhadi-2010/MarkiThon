@@ -1,10 +1,22 @@
 (function vendorAppGate() {
     const path = String(location.pathname || '');
-    const needsApproval = path === '/app' || path.indexOf('/app/') === 0
-        || path === '/dashboard' || path.indexOf('/dashboard/') === 0
-        || path === '/inventory' || path.indexOf('/inventory/') === 0
-        || path === '/return-vouchers' || path.indexOf('/return-vouchers/') === 0;
-    if (!needsApproval) return;
+
+    function isSettingsPath(value) {
+        return value === '/settings' || value.indexOf('/settings/') === 0
+            || value === '/store-settings' || value.indexOf('/store-settings/') === 0;
+    }
+
+    function isShopOpPath(value) {
+        if (isSettingsPath(value)) return false;
+        return value === '/app' || value.indexOf('/app/') === 0
+            || value === '/dashboard' || value.indexOf('/dashboard/') === 0
+            || value === '/inventory' || value.indexOf('/inventory/') === 0
+            || value === '/customers' || value.indexOf('/customers/') === 0
+            || value === '/expenses' || value.indexOf('/expenses/') === 0
+            || value === '/return-vouchers' || value.indexOf('/return-vouchers/') === 0
+            || value === '/vendor/dashboard' || value.indexOf('/vendor/dashboard/') === 0
+            || value === '/index.html';
+    }
 
     function vendorToken() {
         if (typeof shopkeeperToken === 'function') return shopkeeperToken();
@@ -14,22 +26,19 @@
     }
 
     function localApproved() {
+        if (typeof shopIsApproved === 'function') return shopIsApproved();
         try {
             const user = JSON.parse(localStorage.getItem('mtVendorUser')
                 || localStorage.getItem('vendor') || '{}');
-            if (user.status === 'Active' || user.isApproved === true) return true;
-        } catch (error) {
-            /* ignore */
-        }
-        try {
-            const token = vendorToken();
-            if (!token || token.indexOf('.') < 0) return false;
-            const json = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-            const payload = JSON.parse(atob(json));
-            return payload && payload.role === 'vendor' && payload.status === 'Active';
+            return user.status === 'Active' || user.isApproved === true;
         } catch (error) {
             return false;
         }
+    }
+
+    function pendingSession() {
+        if (typeof shopIsPending === 'function') return shopIsPending();
+        return Boolean(vendorToken()) && !localApproved();
     }
 
     const adminToken = localStorage.getItem('mtAuthToken:admin') || '';
@@ -46,7 +55,9 @@
         /* Continue with shopkeeper session check. */
     }
 
-    if (!navigator.onLine && localApproved()) return;
+    if (!isShopOpPath(path) && !isSettingsPath(path)) return;
+    if (isShopOpPath(path) && pendingSession()) location.replace('/settings');
+    if (!navigator.onLine && localApproved() && isShopOpPath(path)) return;
 
     const token = vendorToken();
     const headers = {};
@@ -56,18 +67,22 @@
         .then((response) => response.json().then((data) => ({ response, data })))
         .then(({ response, data }) => {
             if (response.ok && data.user) {
+                if (typeof shopApplyApproval === 'function') shopApplyApproval(data.user);
                 const active = data.user.status === 'Active' || data.user.isApproved === true;
                 if (active) return;
-                localStorage.removeItem('mtAuthToken:vendor');
-                location.replace('/login?reason=pending');
+                if (isShopOpPath(location.pathname)) location.replace('/settings');
                 return;
             }
             if (!navigator.onLine && localApproved()) return;
             if (response.status === 401 || response.status === 403) {
-                location.replace('/login?reason=unauthorized&next=' + encodeURIComponent('/dashboard'));
+                if (isSettingsPath(location.pathname)) return;
+                location.replace('/login?reason=unauthorized&next='
+                    + encodeURIComponent('/dashboard'));
             }
         })
         .catch(() => {
-            /* Stay on the cached dashboard when offline. */
+            if (isShopOpPath(location.pathname) && pendingSession()) {
+                location.replace('/settings');
+            }
         });
 }());

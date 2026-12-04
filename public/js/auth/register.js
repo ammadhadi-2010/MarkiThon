@@ -21,7 +21,8 @@ authBindForm('authForm', async (form) => {
     const data = await authPost('/customer/register', {
         name: typed.length >= 2 ? typed : authNameFromEmail(email),
         email,
-        password: form.authPassword.value
+        password: form.authPassword.value,
+        referralCode: typeof mtReferralCode === 'function' ? mtReferralCode() : ''
     });
     authRememberCustomer(data.token);
     location.assign('/');

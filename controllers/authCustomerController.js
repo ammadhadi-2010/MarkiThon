@@ -6,12 +6,14 @@ const { signAuth, setAuthCookie } = require('../utils/authToken');
 const { findByEmail } = require('../utils/findByEmail');
 const { sendPasswordResetEmail } = require('../services/emailService');
 const { logForgotPwd } = require('../utils/forgotPwdLog');
+const { recordAccountLogin, referralFromReq } = require('../utils/recordLogin');
 
 function publicCustomer(row) {
     const buyer = row.toJSON ? row.toJSON() : row;
     return {
         id: buyer.id,
         role: 'customer',
+        accountKind: 'customer',
         name: buyer.name,
         email: buyer.email || '',
         phone: buyer.phone || '',
@@ -19,10 +21,17 @@ function publicCustomer(row) {
     };
 }
 
-function sendCustomer(res, buyer, status) {
+async function sendCustomer(res, buyer, status, req) {
+    await recordAccountLogin(buyer, 'customer', 'email', referralFromReq(req));
     const token = signAuth({ sub: buyer.id, role: 'customer', provider: buyer.authProvider }, '30d');
     setAuthCookie(res, token);
-    res.status(status || 200).json({ token, user: publicCustomer(buyer) });
+    res.status(status || 200).json({
+        token,
+        role: 'customer',
+        accountKind: 'customer',
+        redirect: '/',
+        user: publicCustomer(buyer)
+    });
 }
 
 async function customerRegister(req, res) {
@@ -42,7 +51,7 @@ async function customerRegister(req, res) {
             role: 'buyer',
             preferences: { notifyOrders: true, wishlist: [], deliveryNote: '' }
         });
-        return sendCustomer(res, buyer, 201);
+        return sendCustomer(res, buyer, 201, req);
     } catch (error) {
         return res.status(500).json({ message: 'Could not create the customer account.' });
     }
@@ -61,7 +70,7 @@ async function customerLogin(req, res) {
         }
         const ok = await matchPassword(password, buyer.password);
         if (!ok) return res.status(401).json({ message: 'Invalid email or password.' });
-        return sendCustomer(res, buyer);
+        return sendCustomer(res, buyer, 200, req);
     } catch (error) {
         return res.status(500).json({ message: 'Could not sign in.' });
     }
@@ -132,7 +141,7 @@ async function customerReset(req, res) {
         buyer.set('preferences', Object.assign({}, prefs, { resetToken: '', resetExpires: 0 }));
         buyer.changed('preferences', true);
         await buyer.save();
-        return sendCustomer(res, buyer);
+        return sendCustomer(res, buyer, 200, req);
     } catch (error) {
         return res.status(500).json({ message: 'Could not reset the password.' });
     }

@@ -8,6 +8,7 @@ function saRoute(id, data) {
     if (id === 'products') return '<div id="saProducts"></div>';
     if (id === 'orders') return '<div id="saOrders"></div>';
     if (id === 'customers') return '<div id="saCustomers"></div>';
+    if (id === 'visitors') return '<div id="saVisitors"></div>';
     if (id === 'categories') return '<div id="saCategories"></div>';
     if (id === 'explore') return '<div id="saExplore"></div>';
     if (id === 'website') return '<div id="saCms"></div>';

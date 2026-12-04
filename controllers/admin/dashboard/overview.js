@@ -1,4 +1,5 @@
 const { platformSnapshot } = require('../../../utils/platformRead');
+const { visitorSnapshot } = require('../../../utils/admin/visitorStats');
 const { listApplications, decideApplication } = require('../../../utils/platformQueue');
 const { listVendors } = require('../../../utils/admin/vendors');
 const { buildLiveShop } = require('../../../utils/admin/shopProfile');
@@ -7,6 +8,7 @@ const { readPlans } = require('../../../utils/subscriptionPlans');
 exports.overview = async (req, res) => {
     try {
         const stats = await platformSnapshot();
+        const visitors = await visitorSnapshot().catch(() => null);
         const applications = await listApplications();
         const pending = applications.filter((row) => row.status === 'pending');
         const activity = stats.orderRows.slice(0, 4).map((row) => ({
@@ -37,6 +39,20 @@ exports.overview = async (req, res) => {
             orders: stats.orderRows,
             products: stats.productRows,
             customers: stats.customerRows,
+            visitors: visitors || {
+                customers: stats.customers,
+                shopkeepers: stats.shops,
+                customerLogins: 0,
+                shopkeeperLogins: 0,
+                totalLogins: 0,
+                recentCustomers: 0,
+                recentShopkeepers: 0,
+                recentVisitors: 0,
+                loginsWeek: 0,
+                loginsMonth: 0,
+                referredCustomers: 0,
+                referrers: []
+            },
             applications: pending,
             activity,
             health: [
@@ -60,6 +76,11 @@ exports.overview = async (req, res) => {
             orders: [],
             products: [],
             customers: [],
+            visitors: {
+                customers: 0, shopkeepers: 0, customerLogins: 0, shopkeeperLogins: 0,
+                totalLogins: 0, recentCustomers: 0, recentShopkeepers: 0, recentVisitors: 0,
+                loginsWeek: 0, loginsMonth: 0, referredCustomers: 0, referrers: []
+            },
             applications: [],
             activity: [],
             health: [

@@ -117,3 +117,24 @@
     .dash-quick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     .dash-quick { min-height: 58px; font-size: 10px; line-height: 1.2; padding: 8px 4px; border-radius: 12px; }
 }
+
+.dash-referral {
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: #161f36;
+    border: 1px solid rgba(96, 165, 250, 0.25);
+}
+.dash-referral h3 { margin: 0 0 6px; color: #f8fafc; font-size: 15px; }
+.dash-referral p { margin: 0; color: #94a3b8; font-size: 13px; }
+.dash-referral-row {
+    display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;
+}
+.dash-referral-row input {
+    flex: 1; min-width: 160px; padding: 8px 10px; border-radius: 10px;
+    border: 1px solid #334155; background: #0b1120; color: #e2e8f0;
+}
+.dash-referral-row button {
+    padding: 8px 14px; border-radius: 10px; border: 0;
+    background: #2563eb; color: #fff; font-weight: 700;
+}
+.dash-referral-code { margin-top: 8px !important; }

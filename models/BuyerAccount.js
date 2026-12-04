@@ -10,11 +10,17 @@ const BuyerAccount = sequelize.define('BuyerAccount', {
     password: { type: DataTypes.STRING },
     authProvider: { type: DataTypes.STRING, allowNull: false, defaultValue: 'email' },
     googleSub: { type: DataTypes.STRING, unique: true },
-    preferences: { type: DataTypes.JSON, defaultValue: {} }
+    preferences: { type: DataTypes.JSON, defaultValue: {} },
+    accountKind: { type: DataTypes.STRING, allowNull: false, defaultValue: 'customer' },
+    lastLoginAt: { type: DataTypes.DATE, allowNull: true },
+    loginCount: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+    referredByVendorId: { type: DataTypes.UUID, allowNull: true },
+    referredByCode: { type: DataTypes.STRING, allowNull: true }
 });
 
 function forceBuyerRole(row) {
     row.role = 'buyer';
+    row.accountKind = 'customer';
 }
 
 BuyerAccount.beforeCreate(forceBuyerRole);

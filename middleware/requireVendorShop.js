@@ -12,7 +12,8 @@ function requireVendorShop(req, res, next) {
         try {
             if (req.auth.status && req.auth.status !== 'Active') {
                 return res.status(403).json({
-                    message: 'Your account is Pending Admin Approval. Inventory access is locked.'
+                    code: 'PENDING_APPROVAL',
+                    message: 'Pending Admin Approval. Shop operations are locked until an admin approves your shop.'
                 });
             }
             const vendor = await VendorAccount.findByPk(req.auth.sub);
@@ -21,7 +22,8 @@ function requireVendorShop(req, res, next) {
             }
             if (vendor.status !== 'Active') {
                 return res.status(403).json({
-                    message: 'Your account is Pending Admin Approval. Inventory access is locked.'
+                    code: 'PENDING_APPROVAL',
+                    message: 'Pending Admin Approval. Shop operations are locked until an admin approves your shop.'
                 });
             }
             const shopId = await ensureVendorShopBound(vendor);

@@ -152,7 +152,7 @@ async function recentCustomers() {
     buyers.forEach((row) => rows.push({
         name: row.name,
         contact: row.phone || row.email || '',
-        kind: 'Buyer',
+        kind: 'Customer',
         status: 'Active',
         joined: dayLabel(new Date(row.createdAt))
     }));

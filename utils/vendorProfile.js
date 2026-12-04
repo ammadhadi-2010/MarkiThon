@@ -25,7 +25,9 @@ function publicVendor(row) {
         isApproved: vendor.status === 'Active',
         verified: vendor.status === 'Active',
         biometricEnabled: Boolean(vendor.biometricEnabled),
-        hasWebAuthn: Boolean(vendor.webauthnCredId)
+        hasWebAuthn: Boolean(vendor.webauthnCredId),
+        accountKind: 'shopkeeper',
+        referralCode: vendor.referralCode || vendor.shopkeeperId || ''
     };
 }
 

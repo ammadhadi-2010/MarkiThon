@@ -33,6 +33,7 @@ require('./models/ProductReview');
 require('./models/CatalogTerm');
 require('./models/BuyerAccount');
 require('./models/VendorAccount');
+require('./models/LoginEvent');
 require('./models/PlatformCategoryStore');
 require('./models/PlatformPolicy');
 require('./models/PolicyVersionHistory');

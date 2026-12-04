@@ -161,7 +161,12 @@ function fillOnboarding(row) {
 }
 
 async function loadOnboardingStep1() {
-    fillOnboarding(await api.get('/api/settings/shop-profile'));
+    const data = await api.get('/api/settings/shop-profile');
+    if (data && data.vendorToken) {
+        localStorage.setItem('mtAuthToken:vendor', data.vendorToken);
+        localStorage.setItem('mtAuthToken', data.vendorToken);
+    }
+    fillOnboarding(data);
 }
 
 async function saveOnboardingStep1(event) {

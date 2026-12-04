@@ -77,7 +77,10 @@ async function mpHandleGoogleCredential(response) {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
-            body: JSON.stringify({ credential })
+            body: JSON.stringify({
+                credential,
+                referralCode: typeof mtReferralCode === 'function' ? mtReferralCode() : ''
+            })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {

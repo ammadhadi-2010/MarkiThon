@@ -16,11 +16,15 @@ const VendorAccount = sequelize.define('VendorAccount', {
     shopId: { type: DataTypes.INTEGER, allowNull: true },
     biometricEnabled: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
     webauthnCredId: { type: DataTypes.STRING },
-    webauthnPublicKey: { type: DataTypes.TEXT }
+    webauthnPublicKey: { type: DataTypes.TEXT },
+    referralCode: { type: DataTypes.STRING, unique: true },
+    lastLoginAt: { type: DataTypes.DATE, allowNull: true },
+    loginCount: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 }
 });
 
 VendorAccount.beforeCreate((row) => {
     row.role = 'vendor';
+    if (!row.referralCode && row.shopkeeperId) row.referralCode = String(row.shopkeeperId);
 });
 
 VendorAccount.beforeUpdate((row) => {

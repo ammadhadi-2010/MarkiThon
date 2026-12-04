@@ -2,7 +2,7 @@ const { requireAuth } = require('./authGuard');
 const { ensureOnboardingVendor } = require('../utils/onboardVendor');
 const { runWithShopContext } = require('../utils/shopScope');
 const { scrubClientShopId } = require('./tenantGuard');
-const { signAuth, setAuthCookie } = require('../utils/authToken');
+const { signAuth } = require('../utils/authToken');
 
 function requireOnboardingShop(req, res, next) {
     requireAuth(req, res, async () => {
@@ -30,14 +30,12 @@ function requireOnboardingShop(req, res, next) {
             req.shopId = shopId;
             req.vendor = vendor;
             scrubClientShopId(req);
-            if (fromCustomer) {
-                setAuthCookie(res, signAuth({
-                    sub: vendor.id,
-                    role: 'vendor',
-                    status: vendor.status,
-                    shopId
-                }, '30d'));
-            }
+            req.vendorToken = signAuth({
+                sub: vendor.id,
+                role: 'vendor',
+                status: vendor.status,
+                shopId
+            }, '30d');
             return runWithShopContext(shopId, 'vendor', () => next());
         } catch (error) {
             return res.status(500).json({ message: 'Could not open shop setup.' });

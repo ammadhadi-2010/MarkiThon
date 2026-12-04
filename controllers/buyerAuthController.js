@@ -5,6 +5,7 @@ const { signAuth, setAuthCookie } = require('../utils/authToken');
 const { verifyAdmin, findAdminByEmail, publicAdmin, ensureOfficialAdmin } = require('../utils/admin/authStore');
 const { isDbReady, isConnectionError } = require('../config/dbState');
 const { resolveAccountName } = require('../utils/authName');
+const { recordAccountLogin, referralFromReq } = require('../utils/recordLogin');
 
 function cleanEmail(value) {
     return String(value || '').trim().toLowerCase();
@@ -22,8 +23,14 @@ function validPhone(phone) {
     return /^\+?\d{10,15}$/.test(phone);
 }
 
-function sendBuyer(res, buyer, status) {
-    res.status(status || 200).json({ token: signBuyer(buyer), buyer: publicBuyer(buyer) });
+async function sendBuyer(res, buyer, status, req) {
+    await recordAccountLogin(buyer, 'customer', 'email', referralFromReq(req));
+    res.status(status || 200).json({
+        token: signBuyer(buyer),
+        role: 'customer',
+        accountKind: 'customer',
+        buyer: publicBuyer(buyer)
+    });
 }
 
 async function register(req, res) {
@@ -53,7 +60,7 @@ async function register(req, res) {
             role: 'buyer',
             preferences: { notifyOrders: true, wishlist: [], deliveryNote: '' }
         });
-        return sendBuyer(res, buyer, 201);
+        return sendBuyer(res, buyer, 201, req);
     } catch (error) {
         return res.status(500).json({ message: 'Could not create the customer account.' });
     }
@@ -97,7 +104,7 @@ async function login(req, res) {
         }
         const match = await bcrypt.compare(password, buyer.password);
         if (!match) return res.status(400).json({ message: 'Incorrect password.' });
-        return sendBuyer(res, buyer);
+        return sendBuyer(res, buyer, 200, req);
     } catch (error) {
         console.error('[auth] buyer login failed:', error.message);
         if (isConnectionError(error) || !isDbReady()) {
@@ -130,13 +137,13 @@ async function google(req, res) {
                 role: 'buyer',
                 preferences: { notifyOrders: true, wishlist: [], deliveryNote: '', verified: true }
             });
-            return sendBuyer(res, buyer, 201);
+            return sendBuyer(res, buyer, 201, req);
         }
         if (name && buyer.name !== name) {
             buyer.name = name;
             await buyer.save();
         }
-        return sendBuyer(res, buyer);
+        return sendBuyer(res, buyer, 200, req);
     } catch (error) {
         return res.status(500).json({ message: 'Could not continue with Google.' });
     }

@@ -3,8 +3,8 @@ const BuyerAccount = require('../models/BuyerAccount');
 const VendorAccount = require('../models/VendorAccount');
 const { signBuyer, publicBuyer } = require('../utils/buyerToken');
 const { signAuth, setAuthCookie } = require('../utils/authToken');
-const { publicVendor } = require('../utils/vendorProfile');
-const { ensureVendorShopBound } = require('../utils/vendorShopBind');
+const { issueVendorSession } = require('../utils/vendorSession');
+const { recordAccountLogin, referralFromReq } = require('../utils/recordLogin');
 const { cleanEmail } = require('../utils/authCrypto');
 const { isPlatformAdminEmail } = require('../utils/platformEmails');
 const { findAdminByEmail, publicAdmin, ensureOfficialAdmin } = require('../utils/admin/authStore');
@@ -39,34 +39,7 @@ async function verifyGoogleCredential(credential) {
 }
 
 async function sendVendorSession(res, vendor) {
-    const shopId = await ensureVendorShopBound(vendor);
-    const user = publicVendor(vendor);
-    if (vendor.status !== 'Active') {
-        return res.status(403).json({
-            message: 'Your account is Pending Admin Approval. You can sign in after an admin approves it.',
-            role: 'shopkeeper',
-            pending: true,
-            user,
-            shopName: user.shopName,
-            fullName: user.ownerName || user.shopName
-        });
-    }
-    const token = signAuth({
-        sub: vendor.id,
-        role: 'vendor',
-        status: vendor.status,
-        shopId
-    }, '30d');
-    setAuthCookie(res, token);
-    return res.status(200).json({
-        token,
-        role: 'shopkeeper',
-        redirect: '/dashboard',
-        user,
-        shopId,
-        shopName: user.shopName,
-        fullName: user.ownerName || user.shopName
-    });
+    return issueVendorSession(res, vendor);
 }
 
 async function findVendorByGoogleEmail(email) {
@@ -111,17 +84,20 @@ async function upsertGoogleBuyer(payload) {
     return buyer;
 }
 
-function sendBuyerSession(res, buyer) {
+async function sendBuyerSession(res, buyer, referralCode) {
+    await recordAccountLogin(buyer, 'customer', 'google', referralCode);
     const token = signBuyer(buyer);
     setAuthCookie(res, token);
     const publicRow = publicBuyer(buyer);
     return res.status(200).json({
         token,
         role: 'customer',
+        accountKind: 'customer',
+        redirect: '/',
         buyer: publicRow,
         user: publicRow,
         fullName: publicRow.name,
-        shopName: publicRow.shopName || ''
+        shopName: ''
     });
 }
 
@@ -148,11 +124,14 @@ async function googleSignIn(req, res) {
             }
         }
 
+        const intent = String(req.body.intent || '').toLowerCase();
         const vendor = await findVendorByGoogleEmail(email);
-        if (vendor && !isPlatformAdminEmail(email)) return await sendVendorSession(res, vendor);
+        if (intent === 'vendor' && vendor && !isPlatformAdminEmail(email)) {
+            return await sendVendorSession(res, vendor);
+        }
 
         const buyer = await upsertGoogleBuyer(payload);
-        return sendBuyerSession(res, buyer);
+        return sendBuyerSession(res, buyer, referralFromReq(req));
     } catch (error) {
         const status = error.status || (String(error.message || '').includes('not configured') ? 503 : 401);
         return res.status(status).json({ message: error.message || 'Could not continue with Google.' });

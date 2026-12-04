@@ -19,7 +19,7 @@ function mpDisplayName(user) {
 function mpIsShopkeeperRole(user) {
     if (!user) return false;
     const role = String(user.role || '').toLowerCase();
-    return role === 'shopkeeper' || role === 'vendor' || user.isVendor === true || user.hasShop === true;
+    return role === 'shopkeeper' || role === 'vendor';
 }
 
 function mpIsAdminLoggedIn() {
@@ -31,10 +31,11 @@ function mpIsAdminLoggedIn() {
 }
 
 function mpIsActiveShopkeeper(user) {
+    const buyerTok = typeof mpBuyerToken === 'function' && mpBuyerToken();
+    const vendorTok = typeof mpVendorToken === 'function' && mpVendorToken();
+    if (buyerTok && !vendorTok) return false;
     if (!user) return false;
-    const shopRole = mpIsShopkeeperRole(user)
-        || (typeof mpIsVendorLoggedIn === 'function' && mpIsVendorLoggedIn());
-    if (!shopRole) return false;
+    if (!mpIsShopkeeperRole(user)) return false;
     return user.isApproved === true || user.status === 'Active';
 }
 
@@ -104,9 +105,16 @@ function mpApplyVendorSession(data) {
 }
 
 function mpApplyBuyerSession(data) {
+    if (data && data.pending && data.token) {
+        mpApplyVendorSession(data);
+        if (typeof mpCloseAuth === 'function') mpCloseAuth();
+        if (typeof mpPaintAuth === 'function') mpPaintAuth();
+        location.assign(data.redirect || '/settings');
+        return;
+    }
     if (data && data.pending) {
         if (typeof mpToast === 'function') {
-            mpToast(data.message || 'Your account is Pending Admin Approval.');
+            mpToast(data.message || 'Pending Admin Approval. Finish Profile Settings while you wait.');
         }
         if (typeof mpCloseAuth === 'function') mpCloseAuth();
         return;
@@ -136,12 +144,11 @@ function mpApplyBuyerSession(data) {
     if (asVendor && mpApplyVendorSession(data)) {
         if (typeof mpCloseAuth === 'function') mpCloseAuth();
         if (typeof mpPaintAuth === 'function') mpPaintAuth();
-        const goApp = data.redirect === '/app' || data.redirect === '/dashboard'
-            || mpIsActiveShopkeeper(data.user);
-        if (goApp) {
+        if (mpIsActiveShopkeeper(data.user)) {
             location.assign('/dashboard');
             return;
         }
+        location.assign(data.redirect || '/settings');
         return;
     }
     if (data.token) localStorage.setItem('mpBuyerToken', data.token);

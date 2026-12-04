@@ -11,6 +11,8 @@ const {
     ensureDefaultVendor
 } = require('../utils/vendorProfile');
 const { ensureVendorShopBound } = require('../utils/vendorShopBind');
+const { vendorAppHome } = require('../utils/vendorSession');
+const { ensureVendorReferral } = require('../utils/referralCode');
 const { snapshotForShop } = require('../utils/subscriptionExpiry');
 const { sendWelcomeEmail, queueEmail } = require('../services/emailService');
 
@@ -26,8 +28,12 @@ async function sendVendor(res, vendor, status) {
     }, '30d');
     setAuthCookie(res, token);
     const subscription = await snapshotForShop(shopId).catch(() => null);
+    const pending = vendor.status !== 'Active';
     res.status(status || 200).json({
         token,
+        role: 'shopkeeper',
+        redirect: vendorAppHome(vendor),
+        pending,
         user: publicVendor(vendor),
         shopId,
         subscription,
@@ -82,12 +88,6 @@ async function vendorLogin(req, res) {
         if (!vendor) return res.status(401).json({ message: 'Invalid shopkeeper email or password.' });
         const ok = await matchPassword(password, vendor.password);
         if (!ok) return res.status(401).json({ message: 'Invalid shopkeeper email or password.' });
-        if (vendor.status !== 'Active') {
-            return res.status(403).json({
-                message: 'Your account is Pending Admin Approval. You can sign in after an admin approves it.',
-                user: publicVendor(vendor)
-            });
-        }
         return await sendVendor(res, vendor);
     } catch (error) {
         return res.status(500).json({ message: 'Could not sign in as a shopkeeper.' });
@@ -99,6 +99,7 @@ async function vendorMe(req, res) {
         const vendor = await VendorAccount.findByPk(req.auth.sub);
         if (!vendor) return res.status(401).json({ message: 'Sign in as a shopkeeper to continue.' });
         const shopId = await ensureVendorShopBound(vendor);
+        await ensureVendorReferral(vendor);
         const subscription = await snapshotForShop(shopId || vendor.shopId).catch(() => null);
         const user = publicVendor(vendor);
         if (!user.imageUrl) {

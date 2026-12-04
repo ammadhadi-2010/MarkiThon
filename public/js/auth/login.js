@@ -17,6 +17,13 @@ function authLoginRedirect(data) {
         location.assign(next);
         return;
     }
+    const shopPending = data.role === 'shopkeeper' && (data.pending
+        || (data.user && data.user.status && data.user.status !== 'Active'
+            && data.user.isApproved !== true));
+    if (shopPending) {
+        location.assign('/settings');
+        return;
+    }
     if (next && (next === '/settings' || next.indexOf('/settings/') === 0)
         && (data.role === 'shopkeeper' || data.role === 'customer')) {
         location.assign(next);
@@ -29,7 +36,7 @@ function authShowUnauthorized() {
     const params = new URLSearchParams(location.search);
     const reason = params.get('reason');
     if (reason === 'pending') {
-        authShow('authError', 'Your account is Pending Admin Approval. You can open Inventory after an admin approves it.');
+        authShow('authError', 'Pending Admin Approval. Sign in to finish Profile Settings. Other shop modules unlock after an admin approves your shop.');
         return;
     }
     if (reason !== 'unauthorized') return;
@@ -41,7 +48,8 @@ authShowUnauthorized();
 authBindForm('authForm', async (form) => {
     const data = await authPost('/login', {
         email: form.authEmail.value,
-        password: form.authPassword.value
+        password: form.authPassword.value,
+        referralCode: typeof mtReferralCode === 'function' ? mtReferralCode() : ''
     });
     authLoginRedirect(data);
 });

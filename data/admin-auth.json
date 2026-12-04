@@ -1,6 +1,13 @@
 {
   "users": [
     {
+      "id": "admin-markithon.official",
+      "role": "admin",
+      "name": "Super Admin",
+      "email": "markithon.official@gmail.com",
+      "password": "$2a$10$VKYdiTQBWXponmzkrNa2Fu5l2FTyI6DVt8cAwndJhBap5p8HEmbze"
+    },
+    {
       "id": "admin-1",
       "role": "admin",
       "name": "Super Admin",

@@ -28,7 +28,7 @@ authBindForm('authForm', async (form) => {
         if (data.shopId || (data.user && data.user.shopId)) {
             localStorage.setItem('mtShopId', String(data.shopId || data.user.shopId));
         }
-        location.assign('/dashboard');
+        location.assign(data.redirect || (data.pending ? '/settings' : '/dashboard'));
     } catch (error) {
         if (error.status === 403) {
             const ok = document.getElementById('authOk');
@@ -76,7 +76,7 @@ document.getElementById('authBioBtn').addEventListener('click', async () => {
         if (data.shopId || (data.user && data.user.shopId)) {
             localStorage.setItem('mtShopId', String(data.shopId || data.user.shopId));
         }
-        location.assign('/dashboard');
+        location.assign(data.redirect || (data.pending ? '/settings' : '/dashboard'));
     } catch (err) {
         error.textContent = err.message || 'Thumb scan login failed.';
         error.classList.add('show');

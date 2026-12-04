@@ -14,6 +14,7 @@ function dashboardMarkup() {
                 <a class="dash-view-store" id="dashViewStore" href="/" target="_blank" rel="noopener">View Store →</a>
             </div>
         </header>
+        <div id="dashReferral" class="dash-referral-host" hidden></div>
         <section class="dash-kpis">
             <article class="dash-kpi kpi-sales">
                 <span class="kpi-ico">🛒</span>

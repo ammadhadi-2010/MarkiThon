@@ -2,10 +2,14 @@
     const path = String(location.pathname || '/');
     const skip = path === '/app' || path.indexOf('/app/') === 0
         || path === '/dashboard' || path.indexOf('/dashboard/') === 0
+        || path === '/settings' || path.indexOf('/settings/') === 0
         || path === '/admin' || path.indexOf('/admin') === 0
         || path.indexOf('/store/') === 0
         || path.indexOf('/product/') === 0;
     if (skip) return;
+    const buyerOnly = Boolean(localStorage.getItem('mpBuyerToken'))
+        && !localStorage.getItem('mtAuthToken:vendor');
+    if (buyerOnly) return;
 
     function localApproved() {
         try {

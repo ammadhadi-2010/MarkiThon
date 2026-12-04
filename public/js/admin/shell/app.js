@@ -4,6 +4,7 @@ function saDashboard(data) {
     return `
         ${saWelcome()}
         ${saStatCards(data.stats)}
+        ${typeof saVisitorStrip === 'function' ? saVisitorStrip(data.visitors) : ''}
         <div class="sa-mid">
             <section class="sa-card"><div class="sa-head"><h3>Sales Overview</h3><span class="sa-muted">Last 7 days</span></div>${saSalesChart(data.series)}</section>
             <section class="sa-card"><h3>Top Categories</h3>${saDonut(data.categories, data.stats.products)}</section>
@@ -74,6 +75,7 @@ async function saLoad(page) {
     if (active === 'products' && typeof saMountProducts === 'function') saMountProducts();
     if (active === 'orders' && typeof saMountOrders === 'function') saMountOrders();
     if (active === 'customers' && typeof saMountCustomers === 'function') saMountCustomers();
+    if (active === 'visitors' && typeof saMountVisitors === 'function') saMountVisitors();
     if (active === 'categories' && typeof saMountCategories === 'function') saMountCategories();
     if (active === 'explore' && typeof saMountExploreCategories === 'function') saMountExploreCategories();
     if (active === 'complaints' && typeof saMountTickets === 'function') saMountTickets();

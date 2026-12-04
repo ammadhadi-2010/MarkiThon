@@ -157,7 +157,8 @@ async function mpSubmitAuth(event) {
         channel: 'email',
         name: typed.length >= 2 ? typed : mpNameFromEmail(email),
         email,
-        password: document.getElementById('mpAuthPass').value
+        password: document.getElementById('mpAuthPass').value,
+        referralCode: typeof mtReferralCode === 'function' ? mtReferralCode() : ''
     };
     try {
         if (mode === 'register') {
@@ -173,7 +174,11 @@ async function mpSubmitAuth(event) {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: body.email, password: body.password })
+            body: JSON.stringify({
+                email: body.email,
+                password: body.password,
+                referralCode: body.referralCode
+            })
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.message || 'Could not sign in.');

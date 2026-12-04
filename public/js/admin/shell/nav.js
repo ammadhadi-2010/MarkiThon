@@ -5,6 +5,7 @@ const SA_NAV = [
     ['products', 'Products'],
     ['orders', 'Orders'],
     ['customers', 'Customers'],
+    ['visitors', 'Visitors & Referrals'],
     ['categories', 'Categories'],
     ['explore', 'Explore Categories'],
     ['website', 'Website / Marketplace'],

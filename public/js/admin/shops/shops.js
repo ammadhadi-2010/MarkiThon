@@ -59,7 +59,7 @@ function saShopRow(row, index) {
         ? `<span class="sa-shop-logo"><img src="${saText(row.imageUrl)}" alt=""></span>`
         : `<span class="sa-shop-logo" style="background:${tone}">${saShopInitials(row.name)}</span>`;
     return `<tr>
-        <td><div class="sa-shop-who">${logo}<span><strong>${saText(row.name)}</strong><small>${saText(row.owner)}</small></span></div></td>
+        <td><div class="sa-shop-who">${logo}<span><strong>${saText(row.name)}</strong><small>${saText(row.owner)}</small><small class="sa-kind sa-kind-shop">Shopkeeper</small></span></div></td>
         <td><span class="sa-contact">${saText(row.phone)} ${link}</span></td>
         <td class="sa-pack"><strong>${saText(row.package)}</strong><small>(${row.months} months)</small></td>
         <td>${saStatus(row.status)}</td>

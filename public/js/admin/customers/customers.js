@@ -45,7 +45,7 @@ function saCustRow(row, index) {
     const more = saSvg('<circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18" cy="12" r="1.2" fill="currentColor"/>');
     return `<tr>
         <td>${index + 1}</td>
-        <td><div class="sa-order-who"><span class="sa-order-ava" style="background:${color}">${saShopInitials(row.name)}</span><strong>${saText(row.name)}</strong></div></td>
+        <td><div class="sa-order-who"><span class="sa-order-ava" style="background:${color}">${saShopInitials(row.name)}</span><strong>${saText(row.name)}</strong><small class="sa-kind sa-kind-cust">${saText(row.accountKind || 'Visitor')}</small></div></td>
         <td><span class="sa-contact">${saText(row.phone || 'Not set')} ${link}</span></td>
         <td>${saText(row.city || 'Not set')}</td>
         <td>${saCount(row.orders)}</td>

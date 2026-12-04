@@ -4,6 +4,7 @@ const BuyerAccount = require('../models/BuyerAccount');
 const { hashPassword, cleanEmail } = require('./authCrypto');
 const { nextShopkeeperId } = require('./vendorProfile');
 const { ensureVendorShopBound } = require('./vendorShopBind');
+const { ensureVendorReferral } = require('./referralCode');
 const { isPlatformAdminEmail } = require('./platformEmails');
 
 const PENDING = 'Pending Admin Approval';
@@ -18,6 +19,7 @@ async function vendorFromCustomer(buyer) {
     let vendor = await VendorAccount.findOne({ where: { email } });
     if (vendor) {
         await ensureVendorShopBound(vendor);
+        await ensureVendorReferral(vendor);
         return vendor;
     }
     const name = String(buyer.name || email.split('@')[0] || 'Owner').trim().slice(0, 80) || 'Owner';
@@ -33,6 +35,7 @@ async function vendorFromCustomer(buyer) {
         status: PENDING
     });
     await ensureVendorShopBound(vendor);
+    await ensureVendorReferral(vendor);
     return vendor;
 }
 

@@ -1,0 +1,30 @@
+.mt-pending-bar {
+    position: sticky;
+    top: 0;
+    z-index: 85;
+    margin: 0;
+    padding: 8px 14px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #fde68a;
+    background: #1e293b;
+    border-bottom: 1px solid rgba(250, 204, 21, 0.45);
+}
+.mt-pending-bar[hidden] { display: none !important; }
+
+body.shop-pending .nav-item[data-view]:not([data-view="settings"]) {
+    display: none !important;
+}
+body.shop-pending .view:not(#view-settings) {
+    display: none !important;
+}
+body.shop-pending #invQuickActions,
+body.shop-pending #view-dashboard .dash-actions,
+body.shop-pending .store-subnav {
+    display: none !important;
+}
+
+@media (max-width: 700px) {
+    .mt-pending-bar { font-size: 12px; padding: 8px 10px; }
+}

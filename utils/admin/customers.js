@@ -89,7 +89,8 @@ function shape(row, hit) {
         createdAt: row.createdAt || hit.createdAt,
         fresh: fresh(row.createdAt || hit.createdAt),
         locked: true,
-        source: row.source || 'marketplace'
+        source: row.source || 'marketplace',
+        accountKind: row.accountKind || 'Visitor'
     };
 }
 
@@ -124,7 +125,8 @@ async function liveCustomers() {
             city: '',
             status: 'Active',
             createdAt: row.createdAt,
-            source: 'buyer'
+            source: 'buyer',
+            accountKind: 'Customer'
         }, spendFor(phone, name, stats)));
     });
 

@@ -1,20 +1,11 @@
 const LoginEvent = require('../models/LoginEvent');
-const { findVendorByReferral } = require('./referralCode');
+const { applyBuyerAttribution, attributionFromReq, normalizeAttr } = require('./buyerAttribution');
 
-async function applyReferral(buyer, code) {
-    if (!buyer || buyer.referredByVendorId) return buyer;
-    const vendor = await findVendorByReferral(code);
-    if (!vendor) return buyer;
-    buyer.referredByVendorId = vendor.id;
-    buyer.referredByCode = vendor.referralCode || code;
-    await buyer.save();
-    return buyer;
-}
-
-async function recordAccountLogin(row, kind, source, referralCode) {
+async function recordAccountLogin(row, kind, source, attr) {
     if (!row) return;
     try {
-        if (kind === 'customer') await applyReferral(row, referralCode);
+        const bits = normalizeAttr(attr);
+        if (kind === 'customer') await applyBuyerAttribution(row, bits);
         row.lastLoginAt = new Date();
         row.loginCount = Number(row.loginCount || 0) + 1;
         await row.save();
@@ -23,8 +14,9 @@ async function recordAccountLogin(row, kind, source, referralCode) {
             accountId: String(row.id),
             email: String(row.email || ''),
             source: String(source || 'email'),
-            referralCode: String(row.referredByCode || referralCode || ''),
-            vendorId: kind === 'shopkeeper' ? row.id : (row.referredByVendorId || null)
+            referralCode: String(row.referredByCode || bits.referralCode || ''),
+            vendorId: kind === 'shopkeeper' ? row.id : (row.referredByVendorId || null),
+            sourceShopId: Number(row.sourceShopId || bits.sourceShopId) || null
         });
     } catch (error) {
         console.warn('[login-track]', error.message);
@@ -32,8 +24,7 @@ async function recordAccountLogin(row, kind, source, referralCode) {
 }
 
 function referralFromReq(req) {
-    const body = (req && req.body) || {};
-    return String(body.referralCode || body.ref || '').trim();
+    return attributionFromReq(req).referralCode;
 }
 
-module.exports = { recordAccountLogin, applyReferral, referralFromReq };
+module.exports = { recordAccountLogin, applyReferral: applyBuyerAttribution, referralFromReq };

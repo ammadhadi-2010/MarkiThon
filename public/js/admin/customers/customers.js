@@ -10,7 +10,8 @@ const SA_CUST_SIZE = 8;
 const SA_CUST_COLORS = ['#2563eb', '#7c3aed', '#0891b2', '#db2777', '#ea580c', '#16a34a'];
 
 function saCustMatch(row) {
-    const text = (row.name + ' ' + row.phone + ' ' + row.address + ' ' + row.city).toLowerCase();
+    const text = (row.name + ' ' + row.phone + ' ' + row.address + ' ' + row.city
+        + ' ' + (row.sourceShop || '') + ' ' + (row.referredBy || '')).toLowerCase();
     if (saCustQuery && !text.includes(saCustQuery.toLowerCase())) return false;
     if (saCustStatus !== 'All' && row.status !== saCustStatus) return false;
     if (saCustCity !== 'All' && (row.city || 'Not set') !== saCustCity) return false;
@@ -38,7 +39,7 @@ function saCustCards(rows) {
 
 function saCustRow(row, index) {
     const color = SA_CUST_COLORS[index % SA_CUST_COLORS.length];
-    const wa = saShopWa(row.phone);
+    const wa = row.phone && typeof saShopWa === 'function' ? saShopWa(row.phone) : '';
     const tel = wa ? 'tel:+' + wa.split('wa.me/')[1] : '';
     const link = wa ? `<a class="sa-wa" href="${wa}" target="_blank" rel="noopener" aria-label="WhatsApp">${saSvg('<path d="M8 5h8a2 2 0 0 1 2 2v8l-3-2H8a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>')}</a>` : '';
     const call = tel ? `<a class="sa-call" href="${tel}" aria-label="Call">${saSvg('<path d="M7 4h3l1 4-2 1a12 12 0 0 0 6 6l1-2 4 1v3a2 2 0 0 1-2 2A16 16 0 0 1 5 6a2 2 0 0 1 2-2z"/>')}</a>` : '';
@@ -50,6 +51,8 @@ function saCustRow(row, index) {
         <td>${saText(row.city || 'Not set')}</td>
         <td>${saCount(row.orders)}</td>
         <td>${saMoney(row.spent)}</td>
+        <td>${saText(row.sourceShop || 'Not set')}</td>
+        <td>${saText(row.referredBy || 'Not set')}</td>
         <td>${saStatus(row.status)}</td>
         <td><div class="sa-actions">${call}${link}<button type="button" data-cust-more="${row.id}" aria-label="More options">${more}</button></div></td>
     </tr>`;
@@ -80,7 +83,7 @@ function saPaintCustomers() {
     const search = saSvg('<circle cx="11" cy="11" r="6"/><path d="M20 20l-3.5-3.5"/>');
     document.getElementById('saCustomers').innerHTML = `
         <div class="sa-shop-head">
-            <div class="sa-shop-title"><div class="sa-shop-mark">${mark}</div><div><h1>Customers</h1><p class="sa-muted">Manage your customers and their purchase history.</p></div></div>
+            <div class="sa-shop-title"><div class="sa-shop-mark">${mark}</div><div><h1>Customers</h1><p class="sa-muted">Buyers who signed in from a shop link or placed an online order.</p></div></div>
             <div class="sa-order-actions"><button class="sa-export" id="saExportCustomers" type="button">Export Customers</button><button class="sa-add" id="saAddCustomer" type="button">+ Add Customer</button></div>
         </div>
         ${saCustCards(saCustRows)}
@@ -90,11 +93,11 @@ function saPaintCustomers() {
             <select id="saCustCity">${saShopOptions([['All', 'All Cities']].concat(cities.map((name) => [name, name])), saCustCity)}</select>
         </div>
         <section class="sa-card sa-shop-board"><div class="sa-scroll"><table class="sa-table sa-shop-table sa-cust-table">
-            <thead><tr><th>#</th><th>Customer</th><th>Phone / WhatsApp</th><th>City</th><th>Total Orders</th><th>Total Spent</th><th>Status</th><th>Actions</th></tr></thead>
-            <tbody>${slice.map((row, index) => saCustRow(row, (saCustPage - 1) * SA_CUST_SIZE + index)).join('') || `<tr><td colspan="8">${saCustRows.length ? 'No customers match these filters.' : 'No registered customers found yet.'}</td></tr>`}</tbody>
+            <thead><tr><th>#</th><th>Customer</th><th>Phone / WhatsApp</th><th>City</th><th>Total Orders</th><th>Total Spent</th><th>Source / Shop</th><th>Referred By</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>${slice.map((row, index) => saCustRow(row, (saCustPage - 1) * SA_CUST_SIZE + index)).join('') || `<tr><td colspan="10">${saCustRows.length ? 'No customers match these filters.' : 'No marketplace buyers yet.'}</td></tr>`}</tbody>
         </table></div>${saCustPager(saCustShown.length)}</section>
         <p class="sa-note-line" id="saCustNote">${saText(saCustFlash)}</p>
-        <p class="sa-muted">Totals are read from marketplace orders. Shopkeeper customer records are not changed.</p>`;
+        <p class="sa-muted">Shopkeeper accounts are not listed here. Referral attribution follows shop links and checkout.</p>`;
     saCustFlash = '';
     document.getElementById('saCustQuery').addEventListener('input', (event) => {
         saCustQuery = event.target.value;

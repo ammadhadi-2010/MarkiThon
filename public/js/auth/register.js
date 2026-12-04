@@ -22,7 +22,8 @@ authBindForm('authForm', async (form) => {
         name: typed.length >= 2 ? typed : authNameFromEmail(email),
         email,
         password: form.authPassword.value,
-        referralCode: typeof mtReferralCode === 'function' ? mtReferralCode() : ''
+        referralCode: typeof mtReferralCode === 'function' ? mtReferralCode() : '',
+        sourceShopId: typeof mtSourceShopId === 'function' ? mtSourceShopId() : 0
     });
     authRememberCustomer(data.token);
     location.assign('/');

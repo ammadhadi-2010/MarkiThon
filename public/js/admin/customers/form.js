@@ -21,9 +21,9 @@ function saCustCsv(value) {
 }
 
 function saExportCustomers() {
-    const lines = ['Name,Phone,City,Address,Orders,Spent,Status'];
+    const lines = ['Name,Phone,City,Orders,Spent,SourceShop,ReferredBy,Status'];
     saCustShown.forEach((row) => {
-        lines.push([row.name, row.phone, row.city, row.address, row.orders, row.spent, row.status].map(saCustCsv).join(','));
+        lines.push([row.name, row.phone, row.city, row.orders, row.spent, row.sourceShop, row.referredBy, row.status].map(saCustCsv).join(','));
     });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
@@ -69,7 +69,8 @@ function saOpenCustView(row) {
         <div><span>Name</span><strong>${saText(row.name)}</strong></div>
         <div><span>Phone</span><strong>${saText(row.phone || 'Not set')}</strong></div>
         <div><span>City</span><strong>${saText(row.city || 'Not set')}</strong></div>
-        <div><span>Address</span><strong>${saText(row.address || 'Not set')}</strong></div>
+        <div><span>Source / Shop</span><strong>${saText(row.sourceShop || 'Not set')}</strong></div>
+        <div><span>Referred By</span><strong>${saText(row.referredBy || 'Not set')}</strong></div>
         <div><span>Orders</span><strong>${saCount(row.orders)}</strong></div>
         <div><span>Spent</span><strong>${saMoney(row.spent)}</strong></div>
         ${history}

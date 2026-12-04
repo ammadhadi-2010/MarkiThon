@@ -8,7 +8,8 @@ const LoginEvent = sequelize.define('LoginEvent', {
     email: { type: DataTypes.STRING, allowNull: false, defaultValue: '' },
     source: { type: DataTypes.STRING, allowNull: false, defaultValue: 'email' },
     referralCode: { type: DataTypes.STRING, allowNull: false, defaultValue: '' },
-    vendorId: { type: DataTypes.UUID, allowNull: true }
+    vendorId: { type: DataTypes.UUID, allowNull: true },
+    sourceShopId: { type: DataTypes.INTEGER, allowNull: true }
 });
 
 module.exports = LoginEvent;

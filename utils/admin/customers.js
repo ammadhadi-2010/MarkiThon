@@ -1,8 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const RetailCustomer = require('../../models/RetailCustomer');
-const BuyerAccount = require('../../models/BuyerAccount');
-const StoreOrder = require('../../models/StoreOrder');
+const { liveCustomers, shape, bucket } = require('./customerLive');
 
 const flagFile = path.join(__dirname, '../../data/admin-customer-flags.json');
 const statuses = ['Active', 'Inactive'];
@@ -21,138 +20,6 @@ function saveFlags(flags) {
     fs.writeFileSync(flagFile, JSON.stringify(flags, null, 2));
 }
 
-function digits(value) {
-    return String(value || '').replace(/\D/g, '');
-}
-
-function norm(value) {
-    return String(value || '').trim().toLowerCase();
-}
-
-function fresh(value) {
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return false;
-    const now = new Date();
-    return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
-}
-
-function bucket() {
-    return { orders: 0, spent: 0, history: [], name: '', phone: '', createdAt: null };
-}
-
-function indexOrders(orders) {
-    const byPhone = {};
-    const byName = {};
-    orders.forEach((row) => {
-        const phone = digits(row.customerPhone);
-        const name = norm(row.customerName);
-        const key = phone || name;
-        if (!key) return;
-        const map = phone ? byPhone : byName;
-        const slot = map[key] || bucket();
-        slot.orders += 1;
-        slot.spent += Number(row.total) || 0;
-        if (!slot.name) slot.name = row.customerName || '';
-        if (!slot.phone) slot.phone = row.customerPhone || '';
-        if (!slot.createdAt || new Date(row.createdAt) < new Date(slot.createdAt)) {
-            slot.createdAt = row.createdAt;
-        }
-        if (slot.history.length < 8) {
-            slot.history.push({
-                number: row.orderNumber,
-                total: Number(row.total) || 0,
-                createdAt: row.createdAt
-            });
-        }
-        map[key] = slot;
-    });
-    return { byPhone, byName };
-}
-
-function spendFor(phone, name, stats) {
-    if (phone && stats.byPhone[phone]) return stats.byPhone[phone];
-    if (name && stats.byName[name]) return stats.byName[name];
-    return bucket();
-}
-
-function shape(row, hit) {
-    return {
-        id: row.id,
-        name: row.name,
-        phone: row.phone || '',
-        address: row.address || '',
-        city: row.city || '',
-        status: row.status || 'Active',
-        orders: hit.orders,
-        spent: hit.spent,
-        history: hit.history,
-        createdAt: row.createdAt || hit.createdAt,
-        fresh: fresh(row.createdAt || hit.createdAt),
-        locked: true,
-        source: row.source || 'marketplace',
-        accountKind: row.accountKind || 'Visitor'
-    };
-}
-
-async function liveCustomers() {
-    const [buyers, orders] = await Promise.all([
-        BuyerAccount.findAll({
-            attributes: ['id', 'name', 'phone', 'email', 'createdAt'],
-            order: [['createdAt', 'DESC']],
-            raw: true
-        }),
-        StoreOrder.findAll({
-            attributes: ['orderNumber', 'customerName', 'customerPhone', 'total', 'createdAt'],
-            order: [['createdAt', 'DESC']],
-            raw: true
-        })
-    ]);
-    const stats = indexOrders(orders);
-    const seenPhone = new Set();
-    const seenName = new Set();
-    const rows = [];
-
-    buyers.forEach((row) => {
-        const phone = digits(row.phone);
-        const name = norm(row.name);
-        if (phone) seenPhone.add(phone);
-        if (name) seenName.add(name);
-        rows.push(shape({
-            id: 'buy-' + row.id,
-            name: row.name,
-            phone: row.phone || '',
-            address: row.email || '',
-            city: '',
-            status: 'Active',
-            createdAt: row.createdAt,
-            source: 'buyer',
-            accountKind: 'Customer'
-        }, spendFor(phone, name, stats)));
-    });
-
-    Object.values(stats.byPhone).concat(Object.values(stats.byName)).forEach((hit) => {
-        const phone = digits(hit.phone);
-        const name = norm(hit.name);
-        if (phone && seenPhone.has(phone)) return;
-        if (!phone && name && seenName.has(name)) return;
-        if (phone) seenPhone.add(phone);
-        if (name) seenName.add(name);
-        rows.push(shape({
-            id: 'ord-' + (phone || name || hit.name),
-            name: hit.name || 'Customer',
-            phone: hit.phone || '',
-            address: '',
-            city: '',
-            status: 'Active',
-            createdAt: hit.createdAt,
-            source: 'order'
-        }, hit));
-    });
-
-    rows.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-    return rows;
-}
-
 function countCustomers(rows) {
     return {
         total: rows.length,
@@ -163,11 +30,34 @@ function countCustomers(rows) {
     };
 }
 
+async function adminRetailRows(live) {
+    const extra = await RetailCustomer.findAll({ order: [['createdAt', 'DESC']] });
+    const phones = new Set(live.map((row) => String(row.phone || '').replace(/\D/g, '')).filter(Boolean));
+    return extra.map((row) => {
+        const id = 'ret-' + row.id;
+        if (live.some((item) => item.id === id)) return null;
+        const phone = String(row.phone || '').replace(/\D/g, '');
+        if (phone && phones.has(phone)) return null;
+        return shape({
+            id,
+            name: row.name,
+            phone: row.phone || '',
+            address: row.address || '',
+            city: row.city || '',
+            status: row.status || 'Active',
+            createdAt: row.createdAt,
+            source: 'retail',
+            sourceShop: 'Added by admin'
+        }, bucket(), {}, null);
+    }).filter(Boolean);
+}
+
 async function listCustomers() {
     const flags = readFlags();
     let live = [];
     try {
         live = await liveCustomers();
+        live = live.concat(await adminRetailRows(live));
     } catch (error) {
         live = [];
     }
@@ -207,8 +97,9 @@ async function createCustomer(body) {
         city: row.city || '',
         status: row.status || 'Active',
         createdAt: row.createdAt,
-        source: 'retail'
-    }, bucket());
+        source: 'retail',
+        sourceShop: 'Added by admin'
+    }, bucket(), {}, null);
 }
 
 async function updateCustomer(id, body) {

@@ -5,7 +5,7 @@ const { signAuth, setAuthCookie } = require('../utils/authToken');
 const { verifyAdmin, findAdminByEmail, publicAdmin, ensureOfficialAdmin } = require('../utils/admin/authStore');
 const { isDbReady, isConnectionError } = require('../config/dbState');
 const { resolveAccountName } = require('../utils/authName');
-const { recordAccountLogin, referralFromReq } = require('../utils/recordLogin');
+const { recordAccountLogin } = require('../utils/recordLogin');
 
 function cleanEmail(value) {
     return String(value || '').trim().toLowerCase();
@@ -24,7 +24,7 @@ function validPhone(phone) {
 }
 
 async function sendBuyer(res, buyer, status, req) {
-    await recordAccountLogin(buyer, 'customer', 'email', referralFromReq(req));
+    await recordAccountLogin(buyer, 'customer', 'email', req);
     res.status(status || 200).json({
         token: signBuyer(buyer),
         role: 'customer',

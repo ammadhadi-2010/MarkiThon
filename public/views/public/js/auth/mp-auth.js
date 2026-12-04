@@ -158,7 +158,8 @@ async function mpSubmitAuth(event) {
         name: typed.length >= 2 ? typed : mpNameFromEmail(email),
         email,
         password: document.getElementById('mpAuthPass').value,
-        referralCode: typeof mtReferralCode === 'function' ? mtReferralCode() : ''
+        referralCode: typeof mtReferralCode === 'function' ? mtReferralCode() : '',
+        sourceShopId: typeof mtSourceShopId === 'function' ? mtSourceShopId() : 0
     };
     try {
         if (mode === 'register') {
@@ -177,7 +178,8 @@ async function mpSubmitAuth(event) {
             body: JSON.stringify({
                 email: body.email,
                 password: body.password,
-                referralCode: body.referralCode
+                referralCode: body.referralCode,
+                sourceShopId: body.sourceShopId
             })
         });
         const data = await response.json().catch(() => ({}));

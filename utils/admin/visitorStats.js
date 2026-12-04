@@ -45,9 +45,23 @@ async function topReferrers() {
     }));
 }
 
+async function customerFilter() {
+    const vendors = await VendorAccount.findAll({ attributes: ['email'], raw: true });
+    const emails = vendors.map((row) => String(row.email || '').trim().toLowerCase()).filter(Boolean);
+    if (!emails.length) return {};
+    return {
+        [Op.or]: [
+            { email: { [Op.is]: null } },
+            { email: '' },
+            { email: { [Op.notIn]: emails } }
+        ]
+    };
+}
+
 async function visitorSnapshot() {
     const week = sinceDays(7);
     const month = sinceDays(30);
+    const notVendor = await customerFilter();
     const [
         customers,
         shopkeepers,
@@ -60,15 +74,17 @@ async function visitorSnapshot() {
         referredCustomers,
         referrers
     ] = await Promise.all([
-        BuyerAccount.count(),
+        BuyerAccount.count({ where: notVendor }),
         VendorAccount.count(),
         LoginEvent.count({ where: { accountKind: 'customer' } }),
         LoginEvent.count({ where: { accountKind: 'shopkeeper' } }),
-        BuyerAccount.count({ where: { lastLoginAt: { [Op.gte]: week } } }),
+        BuyerAccount.count({ where: Object.assign({ lastLoginAt: { [Op.gte]: week } }, notVendor) }),
         VendorAccount.count({ where: { lastLoginAt: { [Op.gte]: week } } }),
         LoginEvent.count({ where: { createdAt: { [Op.gte]: week } } }),
         LoginEvent.count({ where: { createdAt: { [Op.gte]: month } } }),
-        BuyerAccount.count({ where: { referredByVendorId: { [Op.ne]: null } } }),
+        BuyerAccount.count({
+            where: Object.assign({ referredByVendorId: { [Op.ne]: null } }, notVendor)
+        }),
         topReferrers()
     ]);
     return {

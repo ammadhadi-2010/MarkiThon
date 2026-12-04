@@ -54,11 +54,13 @@ function mergeDetails(body, items, createdAt, prev, touch) {
     const next = Object.assign({}, cur, body && body.details ? body.details : {});
     if (body.whatsapp != null) next.whatsapp = String(body.whatsapp).trim();
     if (body.address != null) next.address = String(body.address).trim();
+    if (body.city != null) next.city = String(body.city).trim();
     if (body.mapUrl != null) next.mapUrl = String(body.mapUrl).trim();
     const paid = (body.payment || next.paymentStatus) === 'Paid';
     const math = sums(items, next);
     next.whatsapp = String(next.whatsapp || body.customerPhone || '').trim();
     next.address = String(next.address || '').trim();
+    next.city = String(next.city || '').trim();
     next.mapUrl = String(next.mapUrl || '').trim();
     next.deliveryMethod = String(next.deliveryMethod || 'Home Delivery').trim();
     next.eta = String(next.eta || '2 - 3 Working Days').trim();

@@ -5,7 +5,7 @@ const { signAuth, setAuthCookie } = require('../utils/authToken');
 const { publicAdmin, verifyAdmin, findAdminByEmail, ensureOfficialAdmin } = require('../utils/admin/authStore');
 const { ensureOfficialShopkeeper } = require('../utils/vendorProfile');
 const { issueVendorSession } = require('../utils/vendorSession');
-const { recordAccountLogin, referralFromReq } = require('../utils/recordLogin');
+const { recordAccountLogin } = require('../utils/recordLogin');
 const { isPlatformAdminEmail } = require('../utils/platformEmails');
 const { isDbReady, isConnectionError } = require('../config/dbState');
 
@@ -65,7 +65,7 @@ async function unifiedLogin(req, res) {
             }
             const ok = await matchPassword(password, buyer.password);
             if (!ok) return res.status(401).json({ message: 'Invalid email or password.' });
-            await recordAccountLogin(buyer, 'customer', 'email', referralFromReq(req));
+            await recordAccountLogin(buyer, 'customer', 'email', req);
             const token = signAuth({ sub: buyer.id, role: 'customer', provider: buyer.authProvider }, '30d');
             setAuthCookie(res, token);
             return res.status(200).json({

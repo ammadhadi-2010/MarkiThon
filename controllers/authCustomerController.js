@@ -6,7 +6,7 @@ const { signAuth, setAuthCookie } = require('../utils/authToken');
 const { findByEmail } = require('../utils/findByEmail');
 const { sendPasswordResetEmail } = require('../services/emailService');
 const { logForgotPwd } = require('../utils/forgotPwdLog');
-const { recordAccountLogin, referralFromReq } = require('../utils/recordLogin');
+const { recordAccountLogin } = require('../utils/recordLogin');
 
 function publicCustomer(row) {
     const buyer = row.toJSON ? row.toJSON() : row;
@@ -22,7 +22,7 @@ function publicCustomer(row) {
 }
 
 async function sendCustomer(res, buyer, status, req) {
-    await recordAccountLogin(buyer, 'customer', 'email', referralFromReq(req));
+    await recordAccountLogin(buyer, 'customer', 'email', req);
     const token = signAuth({ sub: buyer.id, role: 'customer', provider: buyer.authProvider }, '30d');
     setAuthCookie(res, token);
     res.status(status || 200).json({

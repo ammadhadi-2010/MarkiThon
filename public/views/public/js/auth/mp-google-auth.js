@@ -79,7 +79,8 @@ async function mpHandleGoogleCredential(response) {
             credentials: 'include',
             body: JSON.stringify({
                 credential,
-                referralCode: typeof mtReferralCode === 'function' ? mtReferralCode() : ''
+                referralCode: typeof mtReferralCode === 'function' ? mtReferralCode() : '',
+                sourceShopId: typeof mtSourceShopId === 'function' ? mtSourceShopId() : 0
             })
         });
         const data = await res.json().catch(() => ({}));

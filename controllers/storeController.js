@@ -22,6 +22,7 @@ function shopPayload(profile, digital) {
     const theme = packStoreTheme(digital);
     return {
         shopName: p.shopName || 'Ammad Hadi Stor',
+        shopId: Number(p.ShopId) || 0,
         slug: shopSlug(p.shopName),
         imageUrl: p.imageUrl || theme.assets.logo || null,
         shopAddress: p.shopAddress || '',

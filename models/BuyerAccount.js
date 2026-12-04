@@ -15,7 +15,8 @@ const BuyerAccount = sequelize.define('BuyerAccount', {
     lastLoginAt: { type: DataTypes.DATE, allowNull: true },
     loginCount: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
     referredByVendorId: { type: DataTypes.UUID, allowNull: true },
-    referredByCode: { type: DataTypes.STRING, allowNull: true }
+    referredByCode: { type: DataTypes.STRING, allowNull: true },
+    sourceShopId: { type: DataTypes.INTEGER, allowNull: true }
 });
 
 function forceBuyerRole(row) {

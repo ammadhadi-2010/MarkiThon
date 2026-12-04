@@ -4,6 +4,7 @@ const { normalizeItems, mergeDetails, packOrder } = require('../utils/storeOrder
 const { resolveCustomerEmail, queueOrderEmail } = require('../utils/orderEmail');
 const { verifyAuth, readAuthToken } = require('../utils/authToken');
 const { activeShopId, sameShop } = require('../utils/shopScope');
+const { stampBuyerFromOrder } = require('../utils/orderAttribution');
 
 const STATUSES = StoreOrder.STATUSES;
 const PAYMENTS = StoreOrder.PAYMENTS;
@@ -95,6 +96,7 @@ exports.createOrder = async (req, res) => {
             buyerId,
             details
         });
+        await stampBuyerFromOrder(buyerId, shopId, body, row.customerPhone);
         queueOrderEmail(email, {
             number: orderNumber,
             customerName: name,

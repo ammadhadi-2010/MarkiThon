@@ -4,7 +4,7 @@ const VendorAccount = require('../models/VendorAccount');
 const { signBuyer, publicBuyer } = require('../utils/buyerToken');
 const { signAuth, setAuthCookie } = require('../utils/authToken');
 const { issueVendorSession } = require('../utils/vendorSession');
-const { recordAccountLogin, referralFromReq } = require('../utils/recordLogin');
+const { recordAccountLogin } = require('../utils/recordLogin');
 const { cleanEmail } = require('../utils/authCrypto');
 const { isPlatformAdminEmail } = require('../utils/platformEmails');
 const { findAdminByEmail, publicAdmin, ensureOfficialAdmin } = require('../utils/admin/authStore');
@@ -84,8 +84,8 @@ async function upsertGoogleBuyer(payload) {
     return buyer;
 }
 
-async function sendBuyerSession(res, buyer, referralCode) {
-    await recordAccountLogin(buyer, 'customer', 'google', referralCode);
+async function sendBuyerSession(res, buyer, req) {
+    await recordAccountLogin(buyer, 'customer', 'google', req);
     const token = signBuyer(buyer);
     setAuthCookie(res, token);
     const publicRow = publicBuyer(buyer);
@@ -131,7 +131,7 @@ async function googleSignIn(req, res) {
         }
 
         const buyer = await upsertGoogleBuyer(payload);
-        return sendBuyerSession(res, buyer, referralFromReq(req));
+        return sendBuyerSession(res, buyer, req);
     } catch (error) {
         const status = error.status || (String(error.message || '').includes('not configured') ? 503 : 401);
         return res.status(status).json({ message: error.message || 'Could not continue with Google.' });

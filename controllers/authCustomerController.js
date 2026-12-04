@@ -5,6 +5,7 @@ const { resolveAccountName } = require('../utils/authName');
 const { signAuth, setAuthCookie } = require('../utils/authToken');
 const { findByEmail } = require('../utils/findByEmail');
 const { sendPasswordResetEmail } = require('../services/emailService');
+const { logForgotPwd } = require('../utils/forgotPwdLog');
 
 function publicCustomer(row) {
     const buyer = row.toJSON ? row.toJSON() : row;
@@ -67,12 +68,17 @@ async function customerLogin(req, res) {
 }
 
 async function customerForgot(req, res) {
+    const generic = { message: 'If an account exists, a reset email has been sent.' };
     try {
         const email = cleanEmail(req.body.email);
-        if (!validEmail(email)) return res.status(400).json({ message: 'Enter a valid email address.' });
+        if (!validEmail(email)) {
+            logForgotPwd({ email, matched: false, mail: 'n/a', code: 'invalid_email' });
+            return res.status(400).json({ message: 'Enter a valid email address.' });
+        }
         const buyer = await findByEmail(BuyerAccount, email);
         if (!buyer || !buyer.password) {
-            return res.status(200).json({ message: 'If an account exists, a reset email has been sent.' });
+            logForgotPwd({ email, matched: false, mail: 'n/a' });
+            return res.status(200).json(generic);
         }
         const resetToken = crypto.randomBytes(16).toString('hex');
         const preferences = Object.assign({}, buyer.preferences || {}, {
@@ -83,16 +89,30 @@ async function customerForgot(req, res) {
         buyer.changed('preferences', true);
         await buyer.save();
         const sent = await sendPasswordResetEmail(buyer.email || email, resetToken);
-        if (!sent || sent.ok !== true) {
-            console.error('[email] password reset not delivered:', (sent && sent.reason) || 'unknown');
+        if (sent && sent.ok === true) {
+            logForgotPwd({ email, matched: true, mail: 'sent' });
+        } else {
+            logForgotPwd({
+                email,
+                matched: true,
+                mail: 'failed',
+                code: (sent && (sent.code || sent.reason)) || 'smtp_failed',
+                message: (sent && sent.message) || 'reset email was not delivered'
+            });
         }
         return res.status(200).json({
-            message: 'If an account exists, a reset email has been sent.',
+            message: generic.message,
             resetToken: process.env.NODE_ENV === 'development' ? resetToken : undefined
         });
     } catch (error) {
-        console.error('[email] password reset failed:', error && error.message ? error.message : error);
-        return res.status(200).json({ message: 'If an account exists, a reset email has been sent.' });
+        logForgotPwd({
+            email: req.body && req.body.email,
+            matched: false,
+            mail: 'error',
+            code: error && error.code,
+            message: error && error.message
+        });
+        return res.status(200).json(generic);
     }
 }
 

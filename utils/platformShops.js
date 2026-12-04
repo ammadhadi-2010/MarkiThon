@@ -103,8 +103,10 @@ async function listManagedShops() {
     ]) : [[], []];
     const byP = indexByShopId(extras[0]);
     const byS = indexByShopId(extras[1]);
-    const rows = vendors.map((v) => vendorToShop(v, byP[v.shopId], byS[v.shopId]));
-    if (!live) return rows;
+    const rows = vendors
+        .map((v) => vendorToShop(v, byP[v.shopId], byS[v.shopId]))
+        .filter((row) => row.opsUnlocked);
+    if (!live || !live.opsUnlocked) return rows;
     const match = rows.find((row) => row.id === live.id || (live.shopId && row.shopId === live.shopId)
         || row.name === live.name);
     if (!match) return [{ ...live, id: live.id || 'live-shop' }, ...rows];

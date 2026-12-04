@@ -14,8 +14,9 @@ async function listVendors() {
     return rows.map((row) => {
         const json = publicVendor(row);
         json.accountKind = shopAccountKind(row, byP[row.shopId]);
+        json.isSetupCompleted = Boolean(byP[row.shopId] && byP[row.shopId].isSetupCompleted);
         return json;
-    });
+    }).filter((row) => row.accountKind === 'shopkeeper');
 }
 
 async function updateVendorStatus(id, status) {

@@ -92,7 +92,7 @@ function saPaintShops() {
     const slice = matched.slice((saShopPage - 1) * SA_SHOP_SIZE, saShopPage * SA_SHOP_SIZE);
     document.getElementById('saShops').innerHTML = `
         <div class="sa-shop-head">
-            <div class="sa-shop-title"><div class="sa-shop-mark">${saSvg('<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>')}</div><div><h1>Shops / Shopkeepers</h1><p class="sa-muted">Manage all shops, shopkeepers and their status.</p></div></div>
+            <div class="sa-shop-title"><div class="sa-shop-mark">${saSvg('<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>')}</div><div><h1>Shops / Shopkeepers</h1><p class="sa-muted">Submitted and admin-approved shopkeepers only. Pending accounts stay in Visitors & Referrals.</p></div></div>
             <button class="sa-add" id="saAddShop" type="button">+ Add New Shop</button>
         </div>
         ${saShopCards(saShopRows)}
@@ -122,7 +122,7 @@ function saPaintShops() {
 async function saMountShops() {
     const response = await fetch('/api/platform/shops');
     const data = await response.json();
-    saShopRows = data.shops || [];
+    saShopRows = (data.shops || []).filter((row) => row.opsUnlocked || row.accountKind === 'shopkeeper');
     saPaintShops();
 }
 

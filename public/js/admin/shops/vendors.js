@@ -15,7 +15,7 @@ function saPaintVendors(rows) {
     const host = document.getElementById('saVendors');
     if (!host) return;
     host.innerHTML = `<section class="sa-card sa-shop-board">
-        <div class="sa-head"><h3>Shopkeeper accounts</h3><span class="sa-muted">Vendor login accounts linked to admin oversight</span></div>
+        <div class="sa-head"><h3>Shopkeeper accounts</h3><span class="sa-muted">Approved shopkeepers with a submitted profile</span></div>
         <div class="sa-scroll"><table class="sa-table sa-shop-table">
             <thead><tr><th>Store / Owner</th><th>ID / Email</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>${(rows || []).map(saVendorRow).join('') || '<tr><td colspan="5">No shopkeeper accounts yet.</td></tr>'}</tbody>
@@ -52,5 +52,5 @@ async function saMountVendors() {
         return;
     }
     const data = await response.json();
-    saPaintVendors(data.vendors || []);
+    saPaintVendors((data.vendors || []).filter((row) => row.accountKind === 'shopkeeper'));
 }

@@ -1,79 +1,10 @@
-const nodemailer = require('nodemailer');
-
-function stripEnv(value) {
-    return String(value || '').trim().replace(/^["']|["']$/g, '');
-}
-
-function envUser() {
-    return stripEnv(process.env.EMAIL_USER);
-}
-
-function envPass() {
-    return stripEnv(process.env.EMAIL_PASS).replace(/\s+/g, '');
-}
-
-function fromAddress() {
-    const from = stripEnv(process.env.EMAIL_FROM);
-    if (from) return from;
-    const user = envUser() || 'noreply@markithon.com';
-    return `MarkiThon Marketplace <${user}>`;
-}
-
-function smtpReady() {
-    return Boolean(envUser() && envPass());
-}
-
-function createTransport() {
-    if (!smtpReady()) return null;
-    const user = envUser();
-    const pass = envPass();
-    const service = String(process.env.EMAIL_SERVICE || 'gmail').trim().toLowerCase();
-    if (service === 'gmail') {
-        return nodemailer.createTransport({
-            service: 'gmail',
-            auth: { user, pass }
-        });
-    }
-    return nodemailer.createTransport({
-        host: process.env.EMAIL_HOST || 'smtp.gmail.com',
-        port: Number(process.env.EMAIL_PORT || 465),
-        secure: process.env.EMAIL_SECURE !== '0',
-        auth: { user, pass }
-    });
-}
-
-async function sendMail({ to, subject, html, text }) {
-    const email = String(to || '').trim();
-    if (!email || !email.includes('@')) {
-        console.error('[email] missing recipient');
-        return { skipped: true, reason: 'missing_email' };
-    }
-    const transporter = createTransport();
-    if (!transporter) {
-        console.error('[email] SMTP not configured. Set EMAIL_USER and EMAIL_PASS. Skipped', email);
-        return { skipped: true, reason: 'not_configured' };
-    }
-    try {
-        const info = await transporter.sendMail({
-            from: fromAddress(),
-            to: email,
-            subject,
-            html,
-            text: text || subject
-        });
-        console.info('[email] sent', subject, 'to', email, info.messageId || '');
-        return { ok: true, messageId: info.messageId };
-    } catch (error) {
-        console.error('[email] SMTP failed', {
-            to: email,
-            subject,
-            code: error && error.code,
-            response: error && error.response,
-            message: error && error.message
-        });
-        throw error;
-    }
-}
+const { sendMail, verifyTransport } = require('./mail/mailTransport');
+const {
+    smtpReady,
+    publicBaseUrl,
+    mailHealth,
+    logMailConfig
+} = require('./mail/mailEnv');
 
 function escapeHtml(value) {
     return String(value == null ? '' : value)
@@ -156,7 +87,7 @@ async function sendOrderConfirmation(email, orderDetails) {
 
 async function sendPasswordResetEmail(email, resetToken) {
     const token = String(resetToken || '').trim();
-    const base = String(process.env.FRONTEND_URL || 'http://localhost:5000').replace(/\/$/, '');
+    const base = publicBaseUrl();
     const link = `${base}/forgot-password?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
     const subject = 'Reset your MarkiThon password';
     const html = `
@@ -172,13 +103,18 @@ async function sendPasswordResetEmail(email, resetToken) {
         to: email,
         subject,
         html,
-        text: `Your MarkiThon reset code is ${token}. It expires in 1 hour.`
+        text: `Your MarkiThon reset code is ${token}. Open ${link}. It expires in 1 hour.`
     });
 }
 
 function queueEmail(task) {
     Promise.resolve()
         .then(task)
+        .then((result) => {
+            if (result && (result.skipped || result.ok === false)) {
+                console.error('[email] queued send did not complete:', result.reason || 'unknown');
+            }
+        })
         .catch((error) => console.error('[email]', error.message || error));
 }
 
@@ -188,5 +124,8 @@ module.exports = {
     sendPasswordResetEmail,
     sendMail,
     queueEmail,
-    smtpReady
+    smtpReady,
+    mailHealth,
+    logMailConfig,
+    verifyTransport
 };

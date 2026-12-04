@@ -83,9 +83,8 @@ async function customerForgot(req, res) {
         buyer.changed('preferences', true);
         await buyer.save();
         const sent = await sendPasswordResetEmail(buyer.email || email, resetToken);
-        if (!sent || sent.skipped) {
-            console.error('[email] password reset skipped:', sent && sent.reason);
-            return res.status(503).json({ message: 'Could not send the reset email. Try again later.' });
+        if (!sent || sent.ok !== true) {
+            console.error('[email] password reset not delivered:', (sent && sent.reason) || 'unknown');
         }
         return res.status(200).json({
             message: 'If an account exists, a reset email has been sent.',
@@ -93,7 +92,7 @@ async function customerForgot(req, res) {
         });
     } catch (error) {
         console.error('[email] password reset failed:', error && error.message ? error.message : error);
-        return res.status(503).json({ message: 'Could not send the reset email. Try again later.' });
+        return res.status(200).json({ message: 'If an account exists, a reset email has been sent.' });
     }
 }
 

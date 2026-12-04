@@ -82,18 +82,30 @@ const { markDbReady, markDbDown } = require('./config/dbState');
 const { publicRouter: explorePublicRoutes, adminRouter: exploreAdminRoutes } = require('./routes/exploreCategoryRoutes');
 const { FRONTEND_URL, API_URL } = require('./config/cloudEnv');
 const { applySecurity } = require('./middleware/securityMiddleware');
+const { mailHealth, logMailConfig, verifyTransport } = require('./services/emailService');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 
 applySecurity(app);
 app.get('/api/health', (req, res) => {
+    const mail = mailHealth();
     res.status(200).json({
         ok: true,
         engine: 'postgres',
         db: require('./config/dbState').isDbReady(),
         frontend: FRONTEND_URL,
-        api: API_URL
+        api: API_URL,
+        mail: {
+            configured: mail.configured,
+            service: mail.service,
+            host: mail.host,
+            port: mail.port,
+            secure: mail.secure,
+            fromSet: mail.fromSet,
+            publicUrl: mail.publicUrl,
+            reason: mail.configured ? 'ready' : mail.reason
+        }
     });
 });
 app.use(express.static('public', { index: false }));
@@ -216,6 +228,10 @@ function startServer() {
             console.log(`Server running on port ${PORT}`);
             console.log('Frontend URL:', FRONTEND_URL);
             console.log('API URL:', API_URL);
+            logMailConfig();
+            verifyTransport().catch((error) => {
+                console.error('[email] SMTP verify error:', error && error.message);
+            });
             connectDatabase()
                 .then(() => resolve(PORT))
                 .catch(reject);

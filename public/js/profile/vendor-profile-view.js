@@ -15,9 +15,12 @@ function vendorProfileMarkup() {
             <button class="vp-btn ghost" type="button" id="vpSignOut" hidden>Sign Out</button>
         </div>
         <div class="vp-gate" id="vpGate">
-            <p>Sign in with your shopkeeper account to edit profile photo, shop details, and thumb scan login.</p>
-            <a class="vp-btn" href="/login?next=/settings">Shopkeeper Login</a>
+            <p>Sign in to set up your shop. Google accounts can continue without a shopkeeper password.</p>
+            <a class="vp-btn" href="/login?next=/settings">Sign In</a>
         </div>
+        <p class="vp-alt" id="vpAltLogin" hidden>Already a shopkeeper with a password?
+            <a href="/vendor/login?next=/settings">Shopkeeper Login</a>
+        </p>
         <div class="vp-grid" id="vpPanels" hidden>
             <form class="vp-card" id="vpAccountForm" autocomplete="off">
                 <h3>Account</h3>

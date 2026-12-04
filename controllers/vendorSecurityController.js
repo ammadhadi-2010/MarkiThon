@@ -9,8 +9,20 @@ const {
 } = require('../utils/vendorProfile');
 
 async function loadVendor(req) {
+    if (req.vendor) return req.vendor;
     await ensureDefaultVendor();
     return VendorAccount.findByPk(req.auth.sub);
+}
+
+async function maySetPassword(req, vendor, current) {
+    if (current && await matchPassword(current, vendor.password)) return true;
+    if (current) return false;
+    const BuyerAccount = require('../models/BuyerAccount');
+    const buyer = await BuyerAccount.findOne({ where: { email: vendor.email } });
+    return Boolean(
+        req.auth && (req.auth.fromCustomer || req.auth.provider === 'google')
+        || (buyer && (buyer.authProvider === 'google' || !buyer.password))
+    );
 }
 
 async function saveSecurity(req, res) {
@@ -100,7 +112,7 @@ async function changePassword(req, res) {
         const current = String(req.body.currentPassword || '');
         const next = String(req.body.newPassword || '');
         const confirm = String(req.body.confirmPassword || '');
-        if (!(await matchPassword(current, vendor.password))) {
+        if (!(await maySetPassword(req, vendor, current))) {
             return res.status(400).json({ message: 'Current password is incorrect.' });
         }
         if (next.length < 6) return res.status(400).json({ message: 'Use a new password of at least 6 characters.' });

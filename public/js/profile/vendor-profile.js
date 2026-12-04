@@ -2,6 +2,7 @@ const VP_TOKEN_KEY = 'mtAuthToken:vendor';
 let vpLast = {};
 
 function vpToken() {
+    if (typeof sessionToken === 'function' && sessionToken()) return sessionToken();
     if (typeof shopkeeperToken === 'function') return shopkeeperToken();
     return localStorage.getItem(VP_TOKEN_KEY) || '';
 }

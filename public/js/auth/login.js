@@ -17,7 +17,8 @@ function authLoginRedirect(data) {
         location.assign(next);
         return;
     }
-    if (next && data.role === 'shopkeeper' && (next === '/settings' || next.indexOf('/settings/') === 0)) {
+    if (next && (next === '/settings' || next.indexOf('/settings/') === 0)
+        && (data.role === 'shopkeeper' || data.role === 'customer')) {
         location.assign(next);
         return;
     }

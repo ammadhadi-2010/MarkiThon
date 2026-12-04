@@ -22,3 +22,17 @@ function shopkeeperToken() {
     }
     return '';
 }
+
+function sessionToken() {
+    const vendor = shopkeeperToken();
+    if (vendor) return vendor;
+    const keys = ['mtAuthToken:customer', 'mtAuthToken', 'mpBuyerToken'];
+    for (let i = 0; i < keys.length; i += 1) {
+        const token = localStorage.getItem(keys[i]) || '';
+        const payload = jwtPayload(token);
+        if (payload && payload.sub && (payload.role === 'customer' || payload.role === 'buyer')) {
+            return token;
+        }
+    }
+    return '';
+}

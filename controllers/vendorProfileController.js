@@ -26,6 +26,7 @@ async function presentVendor(vendor) {
 }
 
 async function loadVendor(req) {
+    if (req.vendor) return req.vendor;
     await ensureDefaultVendor();
     return VendorAccount.findByPk(req.auth.sub);
 }

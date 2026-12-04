@@ -95,7 +95,7 @@ function onboardingPassMarkup() {
         <section class="ob-pass-card" id="obPassCard" hidden>
             <p class="ob-label">Password Management</p>
             <div id="obPassForm" autocomplete="off">
-                <label>Current Password
+                <label id="obCurrentPassWrap">Current Password
                     <span class="pw-field">
                         <input id="obCurrentPass" name="obCurrentPass" type="password" autocomplete="off">
                         <button type="button" class="pw-toggle" aria-label="Show password"></button>
@@ -121,7 +121,7 @@ function onboardingPassMarkup() {
 
 function onboardingMarkup() {
     const profile = typeof vendorProfileMarkup === 'function' ? vendorProfileMarkup() : '';
-    return profile + `<div class="ob-card" id="obCard" hidden>
+    return profile + `<div class="ob-card" id="obCard">
         <div id="obHead">${onboardingHeaderMarkup(1)}</div>
         ${onboardingStep1Markup()}
         ${typeof onboardingStep2Markup === 'function' ? onboardingStep2Markup() : ''}

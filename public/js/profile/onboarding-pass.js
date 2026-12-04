@@ -1,6 +1,13 @@
 function obPassToken() {
+    if (typeof sessionToken === 'function' && sessionToken()) return sessionToken();
     if (typeof shopkeeperToken === 'function') return shopkeeperToken();
     return localStorage.getItem('mtAuthToken:vendor') || '';
+}
+
+function obGoogleSession() {
+    const token = obPassToken();
+    const payload = typeof jwtPayload === 'function' ? jwtPayload(token) : null;
+    return Boolean(payload && (payload.provider === 'google' || payload.role === 'customer'));
 }
 
 function obPassNote(message, bad) {
@@ -31,11 +38,16 @@ function bindObPassword() {
     if (!save || !box || save.dataset.bound) return;
     save.dataset.bound = '1';
     if (typeof bindPasswordToggles === 'function') bindPasswordToggles(box);
+    const wrap = document.getElementById('obCurrentPassWrap');
+    if (wrap) wrap.hidden = obGoogleSession();
     save.addEventListener('click', async () => {
+        const google = obGoogleSession();
+        const wrap = document.getElementById('obCurrentPassWrap');
+        if (wrap) wrap.hidden = google;
         const currentPassword = document.getElementById('obCurrentPass').value;
         const newPassword = document.getElementById('obNewPass').value;
         const confirmPassword = document.getElementById('obConfirmPass').value;
-        if (!currentPassword || !newPassword || !confirmPassword) {
+        if ((!google && !currentPassword) || !newPassword || !confirmPassword) {
             obPassNote('Fill in all password fields.', true);
             return;
         }

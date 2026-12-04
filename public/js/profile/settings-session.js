@@ -5,20 +5,30 @@ function isShopAccessError(error) {
         || /sign in|access to this area|shopkeeper to continue|unauthorized/i.test(message);
 }
 
+function hasActiveSession() {
+    if (typeof sessionToken === 'function' && sessionToken()) return true;
+    if (typeof shopkeeperToken === 'function' && shopkeeperToken()) return true;
+    return false;
+}
+
 function setShopkeeperSettingsGate(locked) {
+    const signedIn = hasActiveSession();
     const gate = document.getElementById('vpGate');
     const panels = document.getElementById('vpPanels');
-    const card = document.getElementById('obCard');
     const out = document.getElementById('vpSignOut');
-    if (gate) gate.hidden = !locked;
-    if (panels) panels.hidden = locked;
-    if (card) card.hidden = locked;
-    if (out) out.hidden = locked;
+    const alt = document.getElementById('vpAltLogin');
+    if (gate) gate.hidden = signedIn || !locked;
+    if (panels) panels.hidden = !signedIn;
+    if (out) out.hidden = !signedIn;
+    if (alt) alt.hidden = !signedIn || Boolean(typeof shopkeeperToken === 'function' && shopkeeperToken());
+    const card = document.getElementById('obCard');
+    if (card) card.hidden = false;
 }
 
 function noteShopAccessError(error) {
     if (isShopAccessError(error)) {
         setShopkeeperSettingsGate(true);
+        if (typeof showObStep === 'function') showObStep(1);
         return;
     }
     if (typeof showToast === 'function') showToast(error.message);
@@ -40,6 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!root) return;
     root.innerHTML = onboardingMarkup();
     bindOnboarding();
+    if (hasActiveSession()) setShopkeeperSettingsGate(false);
     loadOnboardingStep1()
         .then(async () => {
             setShopkeeperSettingsGate(false);

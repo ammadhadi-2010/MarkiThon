@@ -113,6 +113,7 @@ async function upsertGoogleBuyer(payload) {
 
 function sendBuyerSession(res, buyer) {
     const token = signBuyer(buyer);
+    setAuthCookie(res, token);
     const publicRow = publicBuyer(buyer);
     return res.status(200).json({
         token,

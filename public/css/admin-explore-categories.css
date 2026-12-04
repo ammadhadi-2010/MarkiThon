@@ -41,6 +41,28 @@
 }
 .sa-ex-preview img { width: 100%; height: 140px; object-fit: cover; display: block; }
 .sa-ex-check { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+#saShopModal.sa-ex-modal {
+    place-items: start center;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 12px 24px;
+}
+#saShopModal.sa-ex-modal .sa-modal {
+    max-height: 90vh;
+    overflow-y: auto;
+    width: min(520px, 100%);
+    margin: auto;
+    box-sizing: border-box;
+}
+#saShopModal.sa-ex-modal .sa-modal-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 12px -14px 0;
+    padding: 12px 14px 4px;
+    background: #161f36;
+    border-top: 1px solid rgba(59, 130, 246, 0.28);
+}
 @media (max-width: 800px) {
     .sa-ex-table { display: none; }
     .sa-ex-cards { display: grid; gap: 10px; }
@@ -54,4 +76,5 @@
         border: 1px solid var(--sa-line, rgba(59, 130, 246, 0.2));
     }
     .sa-ex-card .sa-ex-acts { grid-column: 1 / -1; }
+    #saShopModal.sa-ex-modal .sa-ex-preview img { height: 100px; }
 }

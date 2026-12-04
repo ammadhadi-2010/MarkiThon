@@ -174,6 +174,7 @@ async function saExOpenForm(row) {
     const wrap = saShopModal(row ? 'Edit Explore Category' : 'Add Explore Category', saExFormFields(row),
         '<button type="button" class="sa-muted" id="saExCancel">Cancel</button>'
         + '<button class="sa-add" type="submit">Save Category</button>');
+    wrap.classList.add('sa-ex-modal');
     saExBindPicker();
     saExBindPreview();
     saExBindUpload();

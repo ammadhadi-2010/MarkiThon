@@ -1,9 +1,21 @@
+const { Op } = require('sequelize');
 const VendorAccount = require('../../models/VendorAccount');
+const ShopProfile = require('../../models/ShopProfile');
 const { publicVendor } = require('../vendorProfile');
+const { shopAccountKind, indexByShopId } = require('../shopDisplay');
 
 async function listVendors() {
     const rows = await VendorAccount.findAll({ order: [['createdAt', 'DESC']] });
-    return rows.map(publicVendor);
+    const ids = rows.map((v) => Number(v.shopId) || 0).filter(Boolean);
+    const profiles = ids.length
+        ? await ShopProfile.findAll({ where: { ShopId: { [Op.in]: ids } } })
+        : [];
+    const byP = indexByShopId(profiles);
+    return rows.map((row) => {
+        const json = publicVendor(row);
+        json.accountKind = shopAccountKind(row, byP[row.shopId]);
+        return json;
+    });
 }
 
 async function updateVendorStatus(id, status) {

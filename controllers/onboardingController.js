@@ -78,13 +78,13 @@ async function getOrCreateSub() {
     let row = await ShopSubscription.findOne({ where: { ShopId: shopId } });
     if (!row) {
         row = await ShopSubscription.create({
-            selectedPackage: 'Basic',
+            selectedPackage: '',
             monthlyPrice: 0,
             yearlyPrice: 0,
             billingCycle: 'monthly',
-            productLimit: 50,
-            orderLimit: 100,
-            paymentStatus: 'free',
+            productLimit: 0,
+            orderLimit: 0,
+            paymentStatus: 'none',
             ShopId: shopId
         });
     }
@@ -121,7 +121,9 @@ exports.getStep1 = async (req, res) => {
         data.catalogCategories = categoriesForShop(profile.shopType, profile.productTypes);
         const photo = await shopkeeperPhotoUrl(profile.ShopId);
         if (photo) data.imageUrl = photo;
-        data.accountKind = 'shopkeeper';
+        const { shopOpsFlags } = require('../utils/shopOpsAccess');
+        const flags = await shopOpsFlags(req.vendor || { shopId: profile.ShopId, status: '' });
+        data.accountKind = flags.accountKind;
         if (req.vendorToken) data.vendorToken = req.vendorToken;
         res.status(200).json(data);
     } catch (error) {

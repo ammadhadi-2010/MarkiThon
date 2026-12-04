@@ -2,7 +2,7 @@ function saVendorRow(row) {
     return `<tr>
         <td><strong>${saText(row.shopName)}</strong><div class="sa-muted">${saText(row.ownerName)}</div></td>
         <td>${saText(row.shopkeeperId || '—')}<div class="sa-muted">${saText(row.email)}</div></td>
-        <td>${saText(row.phone)}</td>
+        <td>${saText(row.phone || 'Not set')}</td>
         <td>${saStatus(row.status === 'Pending Admin Approval' ? 'Pending' : row.status)}</td>
         <td><div class="sa-actions">
             <button type="button" class="sa-add" data-vendor-status="Active" data-vendor-id="${saText(row.id)}">Approve</button>

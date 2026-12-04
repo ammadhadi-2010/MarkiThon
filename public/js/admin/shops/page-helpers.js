@@ -83,15 +83,17 @@ function saProMap(profile) {
 }
 
 function saProWhatsapp(shop, profile) {
-    let digits = String(profile.whatsapp || shop.phone || '').replace(/\D/g, '');
+    const raw = String(profile.whatsapp || shop.phone || '');
+    let digits = raw.replace(/\D/g, '');
+    if (!digits || digits.length < 10 || /^0+$/.test(digits) || digits === '03000000000') return 'Not set';
     if (digits.startsWith('0')) digits = '92' + digits.slice(1);
-    if (!digits) return 'Not set';
-    return `<a href="https://wa.me/${digits}" target="_blank" rel="noopener">${saBlank(profile.whatsapp || shop.phone)}</a>`;
+    return `<a href="https://wa.me/${digits}" target="_blank" rel="noopener">${saBlank(raw)}</a>`;
 }
 
 function saProPackLabel(shop, profile) {
     const sub = profile.subscription || {};
-    const pack = sub.selectedPackage || shop.package || 'Basic';
+    const pack = shop.package || sub.selectedPackage || 'Not assigned';
+    if (pack === 'Not assigned') return 'Not assigned';
     const cycle = sub.billingCycle || 'monthly';
     const pay = sub.paymentStatus ? ' · ' + sub.paymentStatus : '';
     return pack + ' / ' + cycle + pay;

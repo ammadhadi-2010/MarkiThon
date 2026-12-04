@@ -24,7 +24,7 @@ function saPaintShopPage(shop, metrics) {
     const profile = shop.profile || {};
     const sub = profile.subscription || {};
     const metric = (value) => (metrics.tracked ? value : 'Not tracked');
-    const pack = sub.selectedPackage || shop.package || 'Basic';
+    const pack = shop.package || sub.selectedPackage || 'Not assigned';
     document.getElementById('saView').innerHTML = `
         <div class="sa-pro-top">
             <a class="sa-back" href="/admin#shops">← Back to Shops List</a>

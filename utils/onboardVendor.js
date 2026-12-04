@@ -29,8 +29,8 @@ async function vendorFromCustomer(buyer) {
         shopName: name,
         ownerName: name,
         email,
-        phone: phone.length >= 10 ? phone : '03000000000',
-        address: 'Pakistan',
+        phone: phone.length >= 10 ? phone : '',
+        address: String(buyer.address || '').trim() || 'Address pending',
         password: await hashPassword('google:' + crypto.randomBytes(18).toString('hex')),
         status: PENDING
     });

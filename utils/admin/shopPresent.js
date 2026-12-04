@@ -1,4 +1,5 @@
 const { crockeryProfileBlock } = require('../crockeryCatalog');
+const { realPhone, assignedPackage, shopAccountKind, shopOpsOpen } = require('../shopDisplay');
 
 function shopSlug(name) {
     return String(name || 'Ammad Hadi Stor').toLowerCase().replace(/[^a-z0-9]+/g, '') || 'ammadhadistor';
@@ -32,16 +33,17 @@ function presentShop(parts) {
     const { profile, digital, subscription, vendor, staff, shopId } = parts;
     if (!profile && !vendor) return null;
     const approved = Boolean(digital && digital.isApproved);
-    const pack = (subscription && subscription.selectedPackage) || 'Basic';
+    const packInfo = assignedPackage(subscription, vendor, profile);
+    const pack = packInfo.package;
     const cycle = (subscription && subscription.billingCycle) || 'monthly';
+    const phone = realPhone((profile && profile.phoneNumber) || (vendor && vendor.phone));
+    const kind = shopAccountKind(vendor, profile);
     const address = profile
         ? [profile.shopNumber, profile.marketName, profile.shopAddress].filter(Boolean).join(', ')
         : (vendor && vendor.address) || '';
     let status = 'Pending';
     if (vendor && vendor.status === 'Suspended') status = 'Suspended';
-    else if (approved || (vendor && vendor.status === 'Active') || (profile && profile.isSetupCompleted)) {
-        status = 'Active';
-    }
+    else if (vendor && vendor.status === 'Active') status = 'Active';
     const name = (profile && profile.shopName) || (vendor && vendor.shopName) || 'Shop';
     const lat = (profile && profile.latitude) || (digital && digital.latitude) || null;
     const lng = (profile && profile.longitude) || (digital && digital.longitude) || null;
@@ -52,10 +54,13 @@ function presentShop(parts) {
         shopId: shopId || (profile && profile.ShopId) || (vendor && vendor.shopId) || 0,
         name,
         owner: (profile && profile.ownerName) || (vendor && vendor.ownerName) || '',
-        phone: (profile && profile.phoneNumber) || (vendor && vendor.phone) || '',
+        phone,
         package: pack,
-        months: cycle === 'yearly' ? 12 : 1,
+        months: packInfo.months,
         status,
+        accountKind: kind,
+        isSetupCompleted: Boolean(profile && profile.isSetupCompleted),
+        opsUnlocked: shopOpsOpen(vendor, profile),
         email: (profile && profile.emailAddress) || (vendor && vendor.email) || '',
         shopkeeperId: (vendor && vendor.shopkeeperId) || '',
         imageUrl: (profile && profile.imageUrl) || (vendor && vendor.imageUrl) || '',
@@ -66,8 +71,8 @@ function presentShop(parts) {
             ownerName: (profile && profile.ownerName) || (vendor && vendor.ownerName) || '',
             cnic: (profile && profile.ownerCnic) || '',
             shopSku: (profile && profile.shopSku) || '',
-            phone: (profile && profile.phoneNumber) || (vendor && vendor.phone) || '',
-            whatsapp: (profile && profile.whatsappNumber) || (digital && digital.whatsappNumber) || '',
+            phone,
+            whatsapp: realPhone((profile && profile.whatsappNumber) || (digital && digital.whatsappNumber) || phone),
             email: (profile && profile.emailAddress) || (vendor && vendor.email) || '',
             address: address || (vendor && vendor.address) || '',
             shopAddress: (profile && profile.shopAddress) || '',

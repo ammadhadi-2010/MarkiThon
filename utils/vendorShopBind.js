@@ -32,7 +32,7 @@ async function createProfileForVendor(vendor) {
         ShopId: shopId,
         shopName: vendor.shopName || 'New Shop',
         ownerName: vendor.ownerName || 'Owner',
-        phoneNumber: vendor.phone || '0000000000',
+        phoneNumber: String(vendor.phone || '').trim() || '',
         emailAddress: vendor.email || ('shop' + shopId + '@markithon.com'),
         marketName: 'Local Market',
         shopNumber: '1',

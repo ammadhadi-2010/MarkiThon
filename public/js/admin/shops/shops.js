@@ -49,7 +49,7 @@ function saShopCards(rows) {
 }
 
 function saShopRow(row, index) {
-    const wa = saShopWa(row.phone);
+    const wa = row.phone ? saShopWa(row.phone) : '';
     const link = wa ? `<a class="sa-wa" href="${wa}" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp">${saSvg('<path d="M8 5h8a2 2 0 0 1 2 2v8l-3-2H8a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>')}</a>` : '';
     const eye = saSvg('<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>');
     const pen = saSvg('<path d="M4 20h4L18 10l-4-4L4 16v4z"/>');
@@ -59,9 +59,9 @@ function saShopRow(row, index) {
         ? `<span class="sa-shop-logo"><img src="${saText(row.imageUrl)}" alt=""></span>`
         : `<span class="sa-shop-logo" style="background:${tone}">${saShopInitials(row.name)}</span>`;
     return `<tr>
-        <td><div class="sa-shop-who">${logo}<span><strong>${saText(row.name)}</strong><small>${saText(row.owner)}</small><small class="sa-kind sa-kind-shop">Shopkeeper</small></span></div></td>
-        <td><span class="sa-contact">${saText(row.phone)} ${link}</span></td>
-        <td class="sa-pack"><strong>${saText(row.package)}</strong><small>(${row.months} months)</small></td>
+        <td><div class="sa-shop-who">${logo}<span><strong>${saText(row.name)}</strong><small>${saText(row.owner)}</small><small class="sa-kind ${row.accountKind === 'shopkeeper' ? 'sa-kind-shop' : 'sa-kind-pend'}">${row.accountKind === 'shopkeeper' ? 'Shopkeeper' : 'Pending Setup'}</small></span></div></td>
+        <td><span class="sa-contact">${saText(row.phone || 'Not set')} ${link}</span></td>
+        <td class="sa-pack"><strong>${saText(row.package || 'Not assigned')}</strong>${row.months ? `<small>(${row.months} months)</small>` : ''}</td>
         <td>${saStatus(row.status)}</td>
         <td><div class="sa-actions">
             <button type="button" data-shop-view="${row.id}" title="View" aria-label="View">${eye}</button>
@@ -99,7 +99,7 @@ function saPaintShops() {
         <div class="sa-shop-tools">
             <label class="sa-shop-search-wrap">${saSvg('<circle cx="11" cy="11" r="6"/><path d="M20 20l-3.5-3.5"/>')}<input class="sa-shop-search" id="saShopQuery" type="search" placeholder="Search shop name, owner, or email..." autocomplete="off" value="${saText(kept.query)}"></label>
             <select id="saShopStatus">${saShopOptions([['All', 'All Status'], ['Active', 'Active'], ['Pending', 'Pending'], ['Suspended', 'Suspended']], kept.status)}</select>
-            <select id="saShopPack">${saShopOptions([['All', 'All Packages'], ['Standard', 'Standard'], ['Premium', 'Premium']], kept.pack)}</select>
+            <select id="saShopPack">${saShopOptions([['All', 'All Packages'], ['Not assigned', 'Not assigned'], ['Basic', 'Basic'], ['Business', 'Business'], ['Premium', 'Premium']], kept.pack)}</select>
         </div>
         <section class="sa-card sa-shop-board"><div class="sa-scroll"><table class="sa-table sa-shop-table">
             <thead><tr><th>Shop / Owner</th><th>Contact</th><th>Package</th><th>Status</th><th>Actions</th></tr></thead>

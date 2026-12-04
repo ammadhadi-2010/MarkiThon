@@ -3,6 +3,7 @@ const path = require('path');
 const crypto = require('crypto');
 const VendorAccount = require('../models/VendorAccount');
 const { hashPassword } = require('./authCrypto');
+const { realPhone } = require('./shopDisplay');
 
 const challenges = new Map();
 
@@ -18,7 +19,7 @@ function publicVendor(row) {
         fullName: vendor.ownerName || '',
         name: vendor.shopName || vendor.ownerName || '',
         email: vendor.email,
-        phone: vendor.phone,
+        phone: realPhone(vendor.phone),
         address: vendor.address,
         imageUrl: vendor.imageUrl || '',
         status: vendor.status,

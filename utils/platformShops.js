@@ -7,6 +7,10 @@ const Staff = require('../models/Staff');
 const { buildLiveShop, updateLiveShop } = require('./admin/shopProfile');
 const { hashPassword } = require('./authCrypto');
 const { nextShopkeeperId } = require('./vendorProfile');
+const ShopProfile = require('../models/ShopProfile');
+const ShopSubscription = require('../models/ShopSubscription');
+const { Op } = require('sequelize');
+const { realPhone, assignedPackage, shopAccountKind, shopOpsOpen, indexByShopId } = require('./shopDisplay');
 
 function mapStatus(vendorStatus) {
     if (vendorStatus === 'Active') return 'Active';
@@ -26,8 +30,8 @@ function vendorProfile(row) {
         ownerName: row.ownerName,
         cnic: '',
         shopSku: '',
-        phone: row.phone || '',
-        whatsapp: row.phone || '',
+        phone: realPhone(row.phone),
+        whatsapp: realPhone(row.phone),
         email: row.email || '',
         address: row.address || '',
         marketName: '',
@@ -51,20 +55,25 @@ function vendorProfile(row) {
     };
 }
 
-function vendorToShop(vendor) {
+function vendorToShop(vendor, profile, subscription) {
     const row = vendor.toJSON ? vendor.toJSON() : vendor;
+    const pack = assignedPackage(subscription, row, profile);
+    const kind = shopAccountKind(row, profile);
     return {
         id: row.id,
         shopId: row.shopId || 0,
         name: row.shopName,
         owner: row.ownerName,
-        phone: row.phone || '',
-        package: 'Basic',
-        months: 1,
+        phone: realPhone((profile && profile.phoneNumber) || row.phone),
+        package: pack.package,
+        months: pack.months,
         status: mapStatus(row.status),
         email: row.email || '',
         shopkeeperId: row.shopkeeperId || '',
         imageUrl: row.imageUrl || '',
+        accountKind: kind,
+        isSetupCompleted: Boolean(profile && profile.isSetupCompleted),
+        opsUnlocked: shopOpsOpen(row, profile),
         profile: vendorProfile(row)
     };
 }
@@ -87,19 +96,20 @@ async function listManagedShops() {
         VendorAccount.findAll({ order: [['createdAt', 'DESC']] }),
         buildLiveShop()
     ]);
-    const rows = vendors.map(vendorToShop);
+    const ids = vendors.map((v) => Number(v.shopId) || 0).filter(Boolean);
+    const extras = ids.length ? await Promise.all([
+        ShopProfile.findAll({ where: { ShopId: { [Op.in]: ids } } }),
+        ShopSubscription.findAll({ where: { ShopId: { [Op.in]: ids } } })
+    ]) : [[], []];
+    const byP = indexByShopId(extras[0]);
+    const byS = indexByShopId(extras[1]);
+    const rows = vendors.map((v) => vendorToShop(v, byP[v.shopId], byS[v.shopId]));
     if (!live) return rows;
     const match = rows.find((row) => row.id === live.id || (live.shopId && row.shopId === live.shopId)
         || row.name === live.name);
     if (!match) return [{ ...live, id: live.id || 'live-shop' }, ...rows];
     return rows.map((row) => (row.id === match.id
-        ? {
-            ...live,
-            id: row.id,
-            email: row.email || live.email,
-            shopkeeperId: row.shopkeeperId || live.shopkeeperId,
-            imageUrl: live.imageUrl || row.imageUrl
-        }
+        ? { ...live, id: row.id, email: row.email || live.email, shopkeeperId: row.shopkeeperId || live.shopkeeperId, imageUrl: live.imageUrl || row.imageUrl }
         : row));
 }
 
@@ -170,8 +180,12 @@ async function findManagedShop(id) {
     if (!vendor) return null;
     const shop = await buildLiveShop(vendor.id);
     if (!shop) {
-        const fallback = vendorToShop(vendor);
-        return { shop: fallback, metrics: await shopMetrics(vendor.shopId) };
+        const sid = Number(vendor.shopId) || 0;
+        const extra = sid ? await Promise.all([
+            ShopProfile.findOne({ where: { ShopId: sid } }),
+            ShopSubscription.findOne({ where: { ShopId: sid } })
+        ]) : [null, null];
+        return { shop: vendorToShop(vendor, extra[0], extra[1]), metrics: await shopMetrics(vendor.shopId) };
     }
     return { shop, metrics: await shopMetrics(shop.shopId || vendor.shopId) };
 }

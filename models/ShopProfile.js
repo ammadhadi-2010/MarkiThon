@@ -25,7 +25,7 @@ const ShopProfile = sequelize.define('ShopProfile', {
     ownerName: { type: DataTypes.STRING, allowNull: false, defaultValue: 'Ammad Hadi' },
     ownerCnic: { type: DataTypes.STRING, allowNull: true },
     shopSku: { type: DataTypes.STRING, allowNull: true },
-    phoneNumber: { type: DataTypes.STRING, allowNull: false },
+    phoneNumber: { type: DataTypes.STRING, allowNull: true, defaultValue: '' },
     emailAddress: { type: DataTypes.STRING, allowNull: false },
     marketName: { type: DataTypes.STRING, allowNull: false },
     shopNumber: { type: DataTypes.STRING, allowNull: false },

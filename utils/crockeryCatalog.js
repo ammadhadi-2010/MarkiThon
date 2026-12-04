@@ -1,6 +1,10 @@
 const CROCKERY_SECTION = 'Crockery';
 const CROCKERY_MAINS = ['Crockery', 'Steel Bartan', 'Kitchen Ware'];
-const CROCKERY_SHOP_TYPES = ['Crockery', 'Home & Living', 'General / Multi-Category'];
+const CROCKERY_SHOP_TYPES = ['Crockery'];
+
+function isCrockeryShopType(shopType) {
+    return sameName(shopType, CROCKERY_SECTION);
+}
 const PACK_TYPES = ['Set', 'Dozen', 'Piece', 'Carton'];
 const MATERIALS = ['Bone China', 'Melamine', 'Stainless Steel', 'Glass', 'Ceramic'];
 const KEYS = [
@@ -66,8 +70,9 @@ function crockerySpecLabel(product) {
         .filter(Boolean).join(' · ');
 }
 
-function mergeCrockeryMains(_shopType, names) {
+function mergeCrockeryMains(shopType, names) {
     const out = Array.isArray(names) ? names.slice() : [];
+    if (!isCrockeryShopType(shopType)) return out;
     CROCKERY_MAINS.forEach((name) => {
         if (!out.some((item) => sameName(item, name))) out.push(name);
     });
@@ -112,6 +117,7 @@ module.exports = {
     CROCKERY_SECTION,
     CROCKERY_MAINS,
     CROCKERY_SHOP_TYPES,
+    isCrockeryShopType,
     PACK_TYPES,
     MATERIALS,
     isCrockeryFamily,

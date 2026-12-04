@@ -11,9 +11,11 @@ function sameName(left, right) {
 
 function mainsForShopType(shopType) {
     const all = listCategories();
-    const group = all.find((row) => row.shopType === shopType);
-    const crockery = all.find((row) => row.shopType === CROCKERY_SECTION);
+    const type = resolveShopType(shopType);
+    const group = all.find((row) => row.shopType === type);
     const cats = ((group && group.categories) || []).slice();
+    if (!sameName(type, CROCKERY_SECTION)) return cats;
+    const crockery = all.find((row) => row.shopType === CROCKERY_SECTION);
     ((crockery && crockery.categories) || []).forEach((cat) => {
         if (!cats.some((row) => sameName(row.name, cat.name))) cats.push(cat);
     });

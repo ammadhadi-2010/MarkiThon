@@ -35,8 +35,13 @@ function obTypeCardMarkup(row) {
         </button>`;
 }
 
-function withCrockeryCards(categories) {
+function isObCrockeryShopType(shopType) {
+    return String(shopType || '').trim().toLowerCase() === 'crockery';
+}
+
+function withCrockeryCards(categories, shopType) {
     const out = Array.isArray(categories) ? categories.slice() : [];
+    if (!isObCrockeryShopType(shopType)) return out;
     [
         { name: 'Crockery', icon: '🍽️', subCount: 3 },
         { name: 'Steel Bartan', icon: '🍽️', subCount: 3 },
@@ -49,10 +54,10 @@ function withCrockeryCards(categories) {
     return out;
 }
 
-function paintObTypeGrid(categories) {
+function paintObTypeGrid(categories, shopType) {
     const grid = document.getElementById('obTypeGrid');
     if (!grid) return;
-    const rows = withCrockeryCards(categories);
+    const rows = withCrockeryCards(categories, shopType);
     grid.innerHTML = rows.map(obTypeCardMarkup).join('')
         || '<p class="empty">No categories for this shop type yet. Ask Super Admin to add main categories.</p>';
     if (typeof renderProductTypes === 'function') renderProductTypes();
@@ -88,7 +93,7 @@ async function loadObCategoriesForShopType(shopType) {
         if (typeof obProductTypes !== 'undefined') {
             obProductTypes = obProductTypes.filter((name) => names.includes(name));
         }
-        paintObTypeGrid(rows);
+        paintObTypeGrid(rows, type);
         if (hint) {
             hint.textContent = rows.length
                 ? 'Select one or more categories for ' + type + '.'
@@ -96,7 +101,7 @@ async function loadObCategoriesForShopType(shopType) {
         }
         return rows;
     } catch (error) {
-        paintObTypeGrid([]);
+        paintObTypeGrid([], type);
         if (hint) hint.textContent = error.message || 'Could not load categories.';
         throw error;
     }

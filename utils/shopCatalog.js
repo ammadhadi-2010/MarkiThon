@@ -46,10 +46,10 @@ function categoriesForShop(shopType, productTypes) {
         const value = String(name || '').trim();
         if (value && !names.includes(value)) names.push(value);
     };
-    catalogForType(resolveShopType(shopType)).categories.forEach(add);
-    adminTreeNames(shopType).forEach(add);
-    adminTreeNames('Crockery').forEach(add);
-    mergeCrockeryMains(shopType, []).forEach(add);
+    const type = resolveShopType(shopType);
+    catalogForType(type).categories.forEach(add);
+    adminTreeNames(type).forEach(add);
+    mergeCrockeryMains(type, []).forEach(add);
     (Array.isArray(productTypes) ? productTypes : []).forEach(add);
     return names;
 }

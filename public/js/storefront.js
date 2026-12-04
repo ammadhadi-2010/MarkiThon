@@ -138,6 +138,7 @@ async function loadStorefront() {
     if (!res.ok) throw new Error(data.message || 'Store not found.');
     sfShop = data.shop;
     if (typeof mtRememberSourceShop === 'function') mtRememberSourceShop(sfShop);
+    if (typeof mtStartPageView === 'function') mtStartPageView();
     sfProducts = sfDedupeProducts(data.products);
     sfCategory = readSfFilter();
     const cats = Array.isArray(data.navCategories) ? data.navCategories : [];

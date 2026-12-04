@@ -84,7 +84,6 @@ const { publicRouter: explorePublicRoutes, adminRouter: exploreAdminRoutes } = r
 const { FRONTEND_URL, API_URL } = require('./config/cloudEnv');
 const { applySecurity } = require('./middleware/securityMiddleware');
 const { mailHealth, logMailConfig, verifyTransport } = require('./services/emailService');
-
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 
@@ -145,6 +144,7 @@ app.use('/api/policies', policyRoutes);
 app.use('/api/subscription', subscriptionRoutes);
 app.use('/api/admin/subscriptions', adminSubscriptionRoutes);
 app.use('/api/support', supportRoutes);
+app.use('/api/activity', require('./routes/activityRoutes'));
 app.use(publicStoreRoutes);
 
 async function connectDatabase() {
@@ -152,6 +152,7 @@ async function connectDatabase() {
     while (true) {
         try {
             await sequelize.authenticate();
+            require('./models/PageView');
             try {
                 const { ensureReturnHistoryType } = require('./utils/ensureReturnHistoryType');
                 await ensureReturnHistoryType(sequelize);
@@ -246,5 +247,4 @@ if (require.main === module) {
         console.error('Server startup error:', error);
     });
 }
-
 module.exports = { app, startServer, connectDatabase };

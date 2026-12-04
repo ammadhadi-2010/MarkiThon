@@ -30,6 +30,7 @@ function mpDetailRow(data) {
     if (!images.length && data.imageUrl) images.push(data.imageUrl);
     return {
         id: data.id,
+        shopId: Number(data.ShopId || data.shopId) || 0,
         title: data.name || data.title || 'Saved Product',
         tagline: data.shopName || 'Ammad Hadi Stor',
         desc: data.description || '',
@@ -70,6 +71,7 @@ async function mpOpenProduct(root, id) {
             return;
         }
         const row = mpDetailRow(data);
+        window.mpPdpRow = row;
         if (typeof mpLiveProducts !== 'undefined') {
             mpLiveProducts = [row].concat(mpLiveProducts.filter((item) => String(item.id) !== String(row.id)));
         }

@@ -22,9 +22,19 @@
     background: rgba(245, 158, 11, 0.16);
     border: 1px solid rgba(245, 158, 11, 0.4);
 }
+.sa-kind-visit {
+    color: #86efac;
+    background: rgba(22, 163, 74, 0.16);
+    border: 1px solid rgba(22, 163, 74, 0.35);
+}
 .sa-visitor-strip { margin: 0 0 18px; }
 .sa-visit-board { overflow-x: auto; }
+.sa-visit-table { min-width: 720px; }
+.sa-visit-act { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
+.sa-visit-modal { width: min(720px, 100%); max-height: 80vh; overflow: auto; }
 @media (max-width: 700px) {
     .sa-visitor-strip { grid-template-columns: 1fr 1fr; }
     .sa-kind { font-size: 9px; }
+    .sa-visit-table { min-width: 620px; }
+    .sa-shop-stats { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 12px; }
 }

@@ -19,7 +19,9 @@ exports.overview = async (req, res) => {
                 loginsWeek: 0,
                 loginsMonth: 0,
                 referredCustomers: 0,
-                referrers: []
+                referrers: [],
+                loggedInVisitors: 0,
+                people: []
             }
         });
     }

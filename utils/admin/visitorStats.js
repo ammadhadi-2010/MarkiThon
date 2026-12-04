@@ -3,6 +3,7 @@ const BuyerAccount = require('../../models/BuyerAccount');
 const VendorAccount = require('../../models/VendorAccount');
 const LoginEvent = require('../../models/LoginEvent');
 const { ensureVendorReferral } = require('../referralCode');
+const { listVisitorPeople, recentVisitorCount } = require('./visitorPeople');
 
 function sinceDays(days) {
     const at = new Date();
@@ -72,7 +73,8 @@ async function visitorSnapshot() {
         loginsWeek,
         loginsMonth,
         referredCustomers,
-        referrers
+        referrers,
+        people
     ] = await Promise.all([
         BuyerAccount.count({ where: notVendor }),
         VendorAccount.count(),
@@ -85,7 +87,8 @@ async function visitorSnapshot() {
         BuyerAccount.count({
             where: Object.assign({ referredByVendorId: { [Op.ne]: null } }, notVendor)
         }),
-        topReferrers()
+        topReferrers(),
+        listVisitorPeople()
     ]);
     return {
         customers,
@@ -95,11 +98,13 @@ async function visitorSnapshot() {
         totalLogins: customerLogins + shopkeeperLogins,
         recentCustomers,
         recentShopkeepers,
-        recentVisitors: recentCustomers + recentShopkeepers,
+        recentVisitors: recentVisitorCount(people, 7),
+        loggedInVisitors: people.length,
         loginsWeek,
         loginsMonth,
         referredCustomers,
-        referrers
+        referrers,
+        people
     };
 }
 

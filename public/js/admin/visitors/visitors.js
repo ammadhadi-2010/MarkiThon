@@ -1,6 +1,6 @@
 function saVisitorCards(row) {
     const cards = [
-        ['blue', 'Customers / visitors', row.customers],
+        ['blue', 'Logged-in visitors', row.loggedInVisitors != null ? row.loggedInVisitors : row.customers],
         ['green', 'Shopkeepers', row.shopkeepers],
         ['cyan', 'Total logins', row.totalLogins],
         ['orange', 'Active visitors (7 days)', row.recentVisitors],
@@ -29,12 +29,16 @@ function saPaintVisitors(pack) {
     const row = (pack && pack.visitors) || {};
     const root = document.getElementById('saVisitors');
     if (!root) return;
+    const people = typeof saPaintVisitorPeople === 'function'
+        ? saPaintVisitorPeople(row.people || [])
+        : '';
     root.innerHTML = `
         <div class="sa-hello">
             <h1>Visitors & Referrals</h1>
-            <p class="sa-muted">Customer logins do not need admin approval. Shopkeeper applications still do.</p>
+            <p class="sa-muted">Logged-in customers and pending shopkeepers. Shopkeeper applications still need admin approval.</p>
         </div>
         ${saVisitorCards(row)}
+        ${people}
         <section class="sa-card sa-visit-board">
             <div class="sa-head"><h3>Top referring shopkeepers</h3><span class="sa-muted">Promote active referrers</span></div>
             <div class="sa-scroll"><table class="sa-table">

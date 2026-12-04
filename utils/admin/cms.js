@@ -25,9 +25,9 @@ function defaults() {
         featuredProductIds: [],
         featuredShopAdIds: [],
         promos: [
-            { id: 'promo-1', title: 'Up To 40% OFF', text: 'On Selected Items', image: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e6?auto=format&fit=crop&w=400&q=80', link: '/#trending', shopId: '' },
-            { id: 'promo-2', title: 'Home Essentials', text: 'Bedsheets • Blankets • Pillows', image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=500&q=80', link: '/#categories', shopId: '' },
-            { id: 'promo-3', title: 'Fresh Arrivals', text: 'New Styles • Latest Trends', image: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=500&q=80', link: '/#trending', shopId: '' }
+            { id: 'promo-1', title: 'Up To 40% OFF', text: 'On Selected Items', image: '/assets/og-image.jpg', imageurl: '/assets/og-image.jpg', link: '/#trending', shopId: '' },
+            { id: 'promo-2', title: 'Home Essentials', text: 'Bedsheets • Blankets • Pillows', image: '/assets/og-image.jpg', imageurl: '/assets/og-image.jpg', link: '/#categories', shopId: '' },
+            { id: 'promo-3', title: 'Fresh Arrivals', text: 'New Styles • Latest Trends', image: '/assets/logo.png', imageurl: '/assets/logo.png', link: '/#trending', shopId: '' }
         ],
         sections: { banners: true, shops: true, products: true },
         seo: { title: 'MarkiThon', description: 'Shop from verified local businesses on MarkiThon.' },
@@ -73,7 +73,8 @@ function writeCms(row) {
 function safeImage(value) {
     const url = String(value || '').trim();
     if (/^https?:\/\//i.test(url)) return url.slice(0, 300);
-    if (/^\/uploads\/banners\/[a-z0-9._-]+$/i.test(url)) return url;
+    if (/^\/uploads\/(banners|explore)\/[a-z0-9._-]+$/i.test(url)) return url;
+    if (/^\/assets\/[a-z0-9./_-]+$/i.test(url)) return url;
     return '';
 }
 
@@ -108,7 +109,8 @@ function cleanPromos(rows) {
             id: 'promo-' + (index + 1),
             title: title.length >= 2 ? title : fallback.title,
             text: String(row.text || '').trim().slice(0, 120),
-            image: safeImage(row.image) || fallback.image,
+            image: safeImage(row.imageurl || row.image) || fallback.image,
+            imageurl: safeImage(row.imageurl || row.image) || fallback.image,
             link: cleanLink(row.link),
             shopId: String(row.shopId || '').trim().slice(0, 40)
         };

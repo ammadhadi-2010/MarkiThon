@@ -1,25 +1,33 @@
 let mpPromoLocked = false;
 
+const MP_PROMO_PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">'
+    + '<rect fill="#1e3a5f" width="400" height="280"/></svg>'
+);
+
 const MP_DEFAULT_PROMOS = [
     {
         title: 'Up To 40% OFF',
         text: 'On Selected Items',
         href: '/#trending',
-        image: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e6?auto=format&fit=crop&w=400&q=80',
+        image: '/assets/og-image.jpg',
+        imageurl: '/assets/og-image.jpg',
         theme: 'red'
     },
     {
         title: 'Home Essentials',
         text: 'Bedsheets • Blankets • Pillows',
         href: '/#categories',
-        image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=500&q=80',
+        image: '/assets/og-image.jpg',
+        imageurl: '/assets/og-image.jpg',
         theme: 'glass'
     },
     {
         title: 'Fresh Arrivals',
         text: 'New Styles • Latest Trends',
         href: '/#trending',
-        image: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=500&q=80',
+        image: '/assets/logo.png',
+        imageurl: '/assets/logo.png',
         theme: 'blue'
     }
 ];
@@ -35,15 +43,15 @@ function mpMergedPromos(campaigns) {
         title: mpPromoTitle(row),
         text: row.shopName || 'Verified Shop',
         href: row.href,
-        image: row.imageUrl || MP_DEFAULT_PROMOS[i].image,
+        image: row.imageurl || row.imageUrl || row.image || MP_DEFAULT_PROMOS[i].image,
         theme: themes[i]
     }));
     return live.concat(MP_DEFAULT_PROMOS.slice(live.length)).slice(0, 3);
 }
 
 function mpPromoCard(row) {
-    const fallback = MP_DEFAULT_PROMOS[0].image;
-    const image = row.image || fallback;
+    const fallback = MP_DEFAULT_PROMOS[0].imageurl || MP_DEFAULT_PROMOS[0].image;
+    const image = row.imageurl || row.image || fallback;
     return `<a class="mp-promo ${row.theme}" href="${mpEscape(row.href)}">
             <div>
                 <h3>${mpEscape(row.title)}</h3>
@@ -51,7 +59,7 @@ function mpPromoCard(row) {
                 <span>Shop Now</span>
             </div>
             <img src="${mpEscape(image)}" alt="" loading="lazy"
-                onerror="this.onerror=null;this.src='${fallback}'">
+                onerror="this.onerror=null;this.src='${MP_PROMO_PLACEHOLDER}'">
         </a>`;
 }
 

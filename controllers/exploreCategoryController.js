@@ -19,9 +19,15 @@ function presentRow(row) {
 
 exports.listPublic = async (req, res) => {
     try {
-        const where = { isActive: true };
-        if (String(req.query.featured || '') === 'true') where.isFeaturedOnHome = true;
-        const rows = await ExploreCategory.findAll({ where, order: orderBy() });
+        const featuredOnly = String(req.query.featured || '') === 'true';
+        const active = { isActive: true };
+        let rows = await ExploreCategory.findAll({
+            where: featuredOnly ? Object.assign({}, active, { isFeaturedOnHome: true }) : active,
+            order: orderBy()
+        });
+        if (featuredOnly && !rows.length) {
+            rows = await ExploreCategory.findAll({ where: active, order: orderBy() });
+        }
         return res.status(200).json({ categories: rows.map(presentRow) });
     } catch (error) {
         return res.status(500).json({ message: 'Could not load explore categories.' });

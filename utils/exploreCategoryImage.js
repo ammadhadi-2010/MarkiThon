@@ -16,7 +16,7 @@ function presentExploreCategory(row, extra) {
         id: item.id,
         name: item.name,
         slug: item.slug,
-        imageurl: item.imageurl || '',
+        imageurl: item.imageurl || item.imageUrl || '',
         sortOrder: Number(item.sortOrder) || 0,
         isFeaturedOnHome: item.isFeaturedOnHome !== false,
         isActive: item.isActive !== false,

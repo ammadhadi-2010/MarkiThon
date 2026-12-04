@@ -16,6 +16,7 @@ function saCmsReadPromos() {
         title: card.querySelector('[data-promo="title"]').value,
         text: card.querySelector('[data-promo="text"]').value,
         image: card.querySelector('[data-promo="image"]').value,
+        imageurl: card.querySelector('[data-promo="image"]').value,
         link: card.querySelector('[data-promo="link"]').value,
         shopId: card.querySelector('[data-promo="shop"]').value
     }));

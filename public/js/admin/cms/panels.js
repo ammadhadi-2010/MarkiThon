@@ -52,7 +52,7 @@ function saCmsPicks(pack, kind) {
 }
 
 function saCmsPromoForm(row, index) {
-    const image = saCmsUrl(row.image);
+    const image = saCmsUrl(row.imageurl || row.image);
     const shops = (saCmsPack && saCmsPack.shops) || [];
     const options = [['', 'Custom link']].concat(shops.map((shop) => [String(shop.id), saText(shop.name)]));
     const thumb = image ? `<img class="sa-cms-promo-thumb" alt="" src="${saText(image)}">` : '<img class="sa-cms-promo-thumb" alt="" hidden>';

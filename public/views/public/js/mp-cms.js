@@ -10,6 +10,7 @@ function mpSafeImage(image) {
     const url = String(image || '').trim();
     if (/^https?:\/\//i.test(url)) return url.replace(/["\\]/g, '');
     if (/^\/uploads\/[a-z0-9./_-]+$/i.test(url)) return url;
+    if (/^\/assets\/[a-z0-9./_-]+$/i.test(url)) return url;
     return '';
 }
 
@@ -62,13 +63,15 @@ function mpApplyCms(payload) {
     if (typeof mpPaintCmsPromos === 'function' && Array.isArray(cms.promos) && cms.promos.length) {
         mpPaintCmsPromos(cms.promos.slice(0, 3).map((row, index) => {
             const fallback = (typeof MP_DEFAULT_PROMOS !== 'undefined' && MP_DEFAULT_PROMOS[index])
-                ? MP_DEFAULT_PROMOS[index].image
+                ? (MP_DEFAULT_PROMOS[index].imageurl || MP_DEFAULT_PROMOS[index].image)
                 : '';
+            const src = mpSafeImage(row.imageurl || row.image) || fallback;
             return {
                 title: row.title,
                 text: row.text,
                 href: mpBannerHref(row, payload.shops),
-                image: mpSafeImage(row.image) || fallback
+                image: src,
+                imageurl: src
             };
         }));
     }

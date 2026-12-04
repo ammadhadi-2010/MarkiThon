@@ -7,6 +7,7 @@ function mpAdImage(url) {
     if (/^data:image\/(png|jpeg|jpg|webp);base64,[a-z0-9+/=\s]+$/i.test(value)) return value;
     if (/^https?:\/\//i.test(value)) return value.replace(/["\\]/g, '');
     if (/^\/uploads\/[a-z0-9./_-]+$/i.test(value)) return value;
+    if (/^\/assets\/[a-z0-9./_-]+$/i.test(value)) return value;
     return '';
 }
 
@@ -29,12 +30,13 @@ function mpJoinedCards() {
     const themes = ['red', 'glass', 'blue'];
     const admin = (mpCmsRows || []).map((row, index) => {
         const base = MP_DEFAULT_PROMOS[index % 3];
-        const image = row.image || base.image;
+        const image = row.imageurl || row.image || base.imageurl || base.image;
         return {
             title: row.title || base.title,
             text: row.text || base.text,
             href: row.href || base.href,
             image: image || base.image,
+            imageurl: image || base.imageurl || base.image,
             theme: themes[index % 3]
         };
     });
@@ -46,7 +48,8 @@ function mpJoinedCards() {
             title: row.headline || base.title,
             text: row.description || row.shopName || '',
             href: row.href || base.href,
-            image: mpAdImage(row.imageUrl) || base.image,
+            image: mpAdImage(row.imageurl || row.imageUrl) || base.imageurl || base.image,
+            imageurl: mpAdImage(row.imageurl || row.imageUrl) || base.imageurl || base.image,
             theme: themes[at % 3]
         };
     });

@@ -40,9 +40,3 @@ async function loadShopProfile() {
     applyShopProfile(row);
     return row;
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-    loadShopProfile().catch((err) => {
-        if (typeof showToast === 'function') showToast(err.message);
-    });
-});

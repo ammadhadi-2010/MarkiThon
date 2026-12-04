@@ -121,7 +121,7 @@ function onboardingPassMarkup() {
 
 function onboardingMarkup() {
     const profile = typeof vendorProfileMarkup === 'function' ? vendorProfileMarkup() : '';
-    return profile + `<div class="ob-card" id="obCard">
+    return profile + `<div class="ob-card" id="obCard" hidden>
         <div id="obHead">${onboardingHeaderMarkup(1)}</div>
         ${onboardingStep1Markup()}
         ${typeof onboardingStep2Markup === 'function' ? onboardingStep2Markup() : ''}

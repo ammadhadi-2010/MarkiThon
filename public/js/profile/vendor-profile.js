@@ -2,7 +2,8 @@ const VP_TOKEN_KEY = 'mtAuthToken:vendor';
 let vpLast = {};
 
 function vpToken() {
-    return localStorage.getItem(VP_TOKEN_KEY) || localStorage.getItem('mtAuthToken') || '';
+    if (typeof shopkeeperToken === 'function') return shopkeeperToken();
+    return localStorage.getItem(VP_TOKEN_KEY) || '';
 }
 
 function vpHeaders() {
@@ -18,7 +19,11 @@ async function vpFetch(path, options) {
         headers: vpHeaders()
     }, options || {}));
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.message || 'Request failed.');
+    if (!response.ok) {
+        const error = new Error(data.message || 'Request failed.');
+        error.status = response.status;
+        throw error;
+    }
     return data;
 }
 
@@ -66,14 +71,20 @@ async function vpLoadProfile() {
     const out = document.getElementById('vpSignOut');
     try {
         const data = await vpFetch('/profile');
-        if (gate) gate.hidden = true;
-        if (panels) panels.hidden = false;
-        if (out) out.hidden = false;
+        if (typeof setShopkeeperSettingsGate === 'function') setShopkeeperSettingsGate(false);
+        else {
+            if (gate) gate.hidden = true;
+            if (panels) panels.hidden = false;
+            if (out) out.hidden = false;
+        }
         vpFillProfile(data.profile);
     } catch (error) {
-        if (gate) gate.hidden = false;
-        if (panels) panels.hidden = true;
-        if (out) out.hidden = true;
+        if (typeof noteShopAccessError === 'function') noteShopAccessError(error);
+        else {
+            if (gate) gate.hidden = false;
+            if (panels) panels.hidden = true;
+            if (out) out.hidden = true;
+        }
     }
 }
 

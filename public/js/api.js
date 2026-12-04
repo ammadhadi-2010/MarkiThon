@@ -1,8 +1,7 @@
 function apiAuthHeaders() {
-    const token = localStorage.getItem('mtAuthToken:vendor')
-        || localStorage.getItem('mtAuthToken:admin')
-        || localStorage.getItem('mtAuthToken')
-        || '';
+    const token = typeof shopkeeperToken === 'function'
+        ? shopkeeperToken()
+        : (localStorage.getItem('mtAuthToken:vendor') || '');
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers.Authorization = 'Bearer ' + token;
     return headers;
@@ -19,7 +18,9 @@ async function apiRequest(url, options = {}) {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-        throw new Error(data.message || 'Request failed');
+        const error = new Error(data.message || 'Request failed');
+        error.status = res.status;
+        throw error;
     }
     return data;
 }

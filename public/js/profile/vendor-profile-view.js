@@ -15,8 +15,8 @@ function vendorProfileMarkup() {
             <button class="vp-btn ghost" type="button" id="vpSignOut" hidden>Sign Out</button>
         </div>
         <div class="vp-gate" id="vpGate">
-            <p>Sign in with your shopkeeper account to edit account photo and thumb scan login.</p>
-            <a class="vp-btn" href="/vendor/login">Shopkeeper Login</a>
+            <p>Sign in with your shopkeeper account to edit profile photo, shop details, and thumb scan login.</p>
+            <a class="vp-btn" href="/login?next=/settings">Shopkeeper Login</a>
         </div>
         <div class="vp-grid" id="vpPanels" hidden>
             <form class="vp-card" id="vpAccountForm" autocomplete="off">

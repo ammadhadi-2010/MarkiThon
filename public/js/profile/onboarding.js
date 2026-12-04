@@ -164,11 +164,6 @@ async function loadOnboardingStep1() {
     fillOnboarding(await api.get('/api/settings/shop-profile'));
 }
 
-async function loadSettings() {
-    await loadOnboardingStep1();
-    showObStep(1);
-}
-
 async function saveOnboardingStep1(event) {
     event.preventDefault();
     const data = await api.put('/api/settings/shop-profile', obPayload());
@@ -244,10 +239,3 @@ function bindOnboarding() {
     if (typeof bindVendorProfile === 'function') bindVendorProfile();
     disableAutofill(root);
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-    const root = document.getElementById('view-settings');
-    root.innerHTML = onboardingMarkup();
-    bindOnboarding();
-    loadOnboardingStep1().catch((err) => showToast(err.message));
-});

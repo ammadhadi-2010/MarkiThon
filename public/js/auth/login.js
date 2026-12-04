@@ -17,6 +17,10 @@ function authLoginRedirect(data) {
         location.assign(next);
         return;
     }
+    if (next && data.role === 'shopkeeper' && (next === '/settings' || next.indexOf('/settings/') === 0)) {
+        location.assign(next);
+        return;
+    }
     location.assign(data.redirect || (data.role === 'admin' ? '/admin' : data.role === 'shopkeeper' ? '/app' : '/'));
 }
 

@@ -1,5 +1,6 @@
 function obPassToken() {
-    return localStorage.getItem('mtAuthToken:vendor') || localStorage.getItem('mtAuthToken') || '';
+    if (typeof shopkeeperToken === 'function') return shopkeeperToken();
+    return localStorage.getItem('mtAuthToken:vendor') || '';
 }
 
 function obPassNote(message, bad) {

@@ -8,6 +8,9 @@
     border-radius: 16px;
     padding: 16px;
 }
+.vp-gate { display: grid; gap: 12px; max-width: 420px; }
+.vp-gate[hidden] { display: none !important; }
+.vp-gate .vp-btn { display: inline-flex; justify-content: center; text-decoration: none; }
 .vp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .vp-card label { display: grid; gap: 6px; margin-bottom: 10px; color: #e2e8f0; font-size: 0.9rem; }
 .vp-card input {
@@ -37,4 +40,6 @@
 @media (max-width: 900px) {
     .vp-grid { grid-template-columns: 1fr; }
     .vp-head { flex-direction: column; }
+    .vp-gate { max-width: none; }
+    .vp-gate .vp-btn { width: 100%; }
 }

@@ -32,12 +32,14 @@ function defaultPlans() {
 }
 
 function cleanPlan(row, index) {
+    const id = String((row && row.id) || '').trim();
+    const basic = id.toLowerCase() === 'basic' || Number(index) === 0;
     return {
-        id: String((row && row.id) || '').trim(),
+        id,
         label: String((row && (row.label || row.id)) || '').trim(),
         icon: String((row && row.icon) || '📦').trim(),
         monthlyPrice: Math.max(0, Number(row && row.monthlyPrice) || 0),
-        yearlyPrice: Math.max(0, Number(row && row.yearlyPrice) || 0),
+        yearlyPrice: basic ? 0 : Math.max(0, Number(row && row.yearlyPrice) || 0),
         productLimit: Math.max(0, Number(row && row.productLimit) || 0),
         orderLimit: Math.max(0, Number(row && row.orderLimit) || 0),
         popular: Boolean(row && row.popular),

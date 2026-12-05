@@ -19,16 +19,17 @@ function bucketOf(row, now) {
 }
 
 function renewalOf(row, bucket) {
+    if (row.paymentStatus === 'pending') return 'pending';
+    if (row.paymentStatus === 'free' || Number(row.monthlyPrice) === 0) {
+        return bucket === 'expired' ? 'overdue' : 'free';
+    }
     const raw = String(row.renewalStatus || 'none');
-    if (['none', 'pending', 'paid', 'overdue'].includes(raw) && raw !== 'none') {
+    if (['pending', 'paid', 'overdue'].includes(raw)) {
         if (bucket === 'expired' && raw !== 'paid') return 'overdue';
         return raw;
     }
     if (bucket === 'expired') return 'overdue';
-    if (row.paymentStatus === 'pending') return 'pending';
-    if (row.paymentStatus === 'active' || row.paymentStatus === 'free' || row.paymentStatus === 'paid') {
-        return 'paid';
-    }
+    if (row.paymentStatus === 'active' || row.paymentStatus === 'paid') return 'paid';
     return 'none';
 }
 
@@ -47,8 +48,14 @@ function presentShopSub(row, vendor, profile, pack, now) {
         bucket,
         daysRemaining: remainingDays(json, now),
         renewalStatus: renewalOf(json, bucket),
-        paymentStatus: json.paymentStatus || ''
+        paymentStatus: json.paymentStatus || '',
+        monthlyPrice: Number(json.monthlyPrice) || 0
     };
+}
+
+function isApprovedShopkeeper(vendor, profile) {
+    return Boolean(vendor && vendor.status === 'Active'
+        && profile && profile.isSetupCompleted === true);
 }
 
 async function listManagedShops(query) {
@@ -76,10 +83,13 @@ async function listManagedShops(query) {
     let shops = [];
     for (const shopId of [...ids].sort((a, b) => a - b)) {
         const synced = await loadAndSync(shopId);
+        const vendor = vendorMap.get(shopId);
+        const profile = profileMap.get(shopId);
+        if (!isApprovedShopkeeper(vendor, profile)) continue;
         shops.push(presentShopSub(
             synced,
-            vendorMap.get(shopId),
-            profileMap.get(shopId),
+            vendor,
+            profile,
             packMap.get(synced.packageId),
             now
         ));

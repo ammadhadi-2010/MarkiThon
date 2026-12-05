@@ -6,7 +6,9 @@ function saSubReadPlans() {
         label: node.querySelector('.sa-sub-label').value.trim(),
         icon: node.querySelector('.sa-sub-icon').value.trim(),
         monthlyPrice: Number(node.querySelector('.sa-sub-monthly').value) || 0,
-        yearlyPrice: Number(node.querySelector('.sa-sub-yearly').value) || 0,
+        yearlyPrice: node.querySelector('.sa-sub-yearly')
+            ? Number(node.querySelector('.sa-sub-yearly').value) || 0
+            : 0,
         productLimit: Number(node.querySelector('.sa-sub-products').value) || 0,
         orderLimit: Number(node.querySelector('.sa-sub-orders').value) || 0,
         popular: node.querySelector('.sa-sub-popular').checked,

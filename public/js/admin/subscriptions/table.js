@@ -22,7 +22,7 @@ function saRenRow(row) {
         <td>${saRenBadge(row.bucket, row.renewalStatus)}</td>
         <td class="sa-ren-acts">
             <button type="button" class="sa-add" data-ren-shop="${row.shopId}">Renew / Extend</button>
-            <button type="button" data-ren-hist="${row.shopId}">History</button>
+            <button type="button" class="sa-ren-hist" data-ren-hist="${row.shopId}">History</button>
         </td>
     </tr>`;
 }
@@ -35,7 +35,7 @@ function saRenCard(row) {
         <p>${saRenBadge(row.bucket, row.renewalStatus)}</p>
         <div class="sa-ren-acts">
             <button type="button" class="sa-add" data-ren-shop="${row.shopId}">Renew / Extend</button>
-            <button type="button" data-ren-hist="${row.shopId}">History</button>
+            <button type="button" class="sa-ren-hist" data-ren-hist="${row.shopId}">History</button>
         </div>
     </article>`;
 }

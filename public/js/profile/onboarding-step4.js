@@ -3,9 +3,15 @@ let obBillingCycle = 'monthly';
 let obSelectedPlan = 'Basic';
 let obPayMethod = 'JazzCash';
 
+function obIsBasicPlan(plan) {
+    const id = String((plan && (plan.id || plan)) || '').toLowerCase();
+    return id === 'basic';
+}
+
 function obPlanPrice(plan) {
     if (!plan) return 0;
-    return obBillingCycle === 'yearly' ? Number(plan.yearlyPrice) : Number(plan.monthlyPrice);
+    if (obIsBasicPlan(plan) || obBillingCycle !== 'yearly') return Number(plan.monthlyPrice) || 0;
+    return Number(plan.yearlyPrice) || 0;
 }
 
 function paintPackageCards() {
@@ -13,7 +19,7 @@ function paintPackageCards() {
     if (!grid) return;
     grid.innerHTML = obPlanCatalog.map((plan) => {
         const price = obPlanPrice(plan);
-        const cycle = obBillingCycle === 'yearly' ? 'year' : 'month';
+        const cycle = obIsBasicPlan(plan) || obBillingCycle !== 'yearly' ? 'month' : 'year';
         const label = plan.label || plan.id;
         return `
         <article class="ob-plan${plan.popular ? ' popular' : ''}${plan.id === obSelectedPlan ? ' on' : ''}" data-plan="${plan.id}">
@@ -35,13 +41,20 @@ function paintPackageCards() {
 
 function paintPackage(name) {
     obSelectedPlan = name || obSelectedPlan || 'Basic';
+    if (obIsBasicPlan(obSelectedPlan) && obBillingCycle === 'yearly') {
+        obBillingCycle = 'monthly';
+        document.querySelectorAll('#obBillToggle button').forEach((btn) => {
+            btn.classList.toggle('on', btn.dataset.bill === 'monthly');
+        });
+    }
     paintPackageCards();
 }
 
 function fillPackage(row) {
     if (!row) return;
     obSelectedPlan = row.selectedPackage || row.packageName || 'Basic';
-    obBillingCycle = row.billingCycle === 'yearly' ? 'yearly' : 'monthly';
+    obBillingCycle = (!obIsBasicPlan(obSelectedPlan) && row.billingCycle === 'yearly')
+        ? 'yearly' : 'monthly';
     if (typeof paintPackageLock === 'function') paintPackageLock(row);
     document.querySelectorAll('#obBillToggle button').forEach((btn) => {
         btn.classList.toggle('on', btn.dataset.bill === obBillingCycle);
@@ -81,7 +94,7 @@ function toggleTrxField() {
 async function submitSubscription(extra) {
     const data = await api.post('/api/onboarding/step-4/subscribe', {
         selectedPackage: obSelectedPlan,
-        billingCycle: obBillingCycle,
+        billingCycle: obIsBasicPlan(obSelectedPlan) ? 'monthly' : obBillingCycle,
         paymentMethod: extra.paymentMethod,
         transactionReference: extra.transactionReference || ''
     });
@@ -114,8 +127,9 @@ function bindOnboardingStep4() {
         const btn = event.target.closest('[data-bill]');
         if (!btn) return;
         obBillingCycle = btn.dataset.bill;
+        if (obIsBasicPlan(obSelectedPlan) && obBillingCycle === 'yearly') obBillingCycle = 'monthly';
         document.querySelectorAll('#obBillToggle button').forEach((node) => {
-            node.classList.toggle('on', node === btn);
+            node.classList.toggle('on', node.dataset.bill === obBillingCycle);
         });
         paintPackageCards();
     });

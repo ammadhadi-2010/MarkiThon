@@ -93,8 +93,25 @@
 .sa-ren-badge.is-expiring, .sa-ren-badge.is-pending { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
 .sa-ren-badge.is-expired, .sa-ren-badge.is-overdue { background: rgba(220, 38, 38, 0.22); color: #fecaca; }
 .sa-ren-badge.is-none { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
-.sa-ren-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.sa-ren-badge.is-free { background: rgba(59, 130, 246, 0.2); color: #bfdbfe; }
+.sa-ren-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .sa-ren-acts .sa-add { white-space: nowrap; }
+.sa-ren-hist {
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    background: #10182c;
+    color: #e2e8f0;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.sa-ren-hist:hover {
+    background: rgba(37, 99, 235, 0.28);
+    color: #ffffff;
+    border-color: #60a5fa;
+}
 .sa-ren-cards { display: none; }
 #saShopModal.sa-ren-modal .sa-modal {
     width: min(520px, 96vw);

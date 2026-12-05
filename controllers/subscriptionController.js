@@ -51,7 +51,9 @@ exports.subscribeStep4 = async (req, res) => {
     try {
         const plan = findPlan(req.body.selectedPackage);
         if (!plan) return res.status(400).json({ message: 'Select a valid subscription plan.' });
-        const billingCycle = req.body.billingCycle === 'yearly' ? 'yearly' : 'monthly';
+        const billingCycle = String(plan.id).toLowerCase() === 'basic'
+            ? 'monthly'
+            : (req.body.billingCycle === 'yearly' ? 'yearly' : 'monthly');
         const amount = priceForPlan(plan, billingCycle);
         const method = String(req.body.paymentMethod || '').trim();
         const trx = String(req.body.transactionReference || '').trim().slice(0, 80);

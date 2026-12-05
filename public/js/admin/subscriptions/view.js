@@ -8,7 +8,9 @@ function saSubPlanFields(plan, index) {
         <label>Icon<input class="sa-sub-icon" autocomplete="off" value="${saText(p.icon || '📦')}"></label>
         <div class="sa-sub-row">
             <label>Monthly (Rs.)<input class="sa-sub-monthly" type="number" min="0" autocomplete="off" value="${p.monthlyPrice ?? 0}"></label>
-            <label>Yearly (Rs.)<input class="sa-sub-yearly" type="number" min="0" autocomplete="off" value="${p.yearlyPrice ?? 0}"></label>
+            ${index === 0 || String(p.id || '').toLowerCase() === 'basic'
+                ? ''
+                : `<label>Yearly (Rs.)<input class="sa-sub-yearly" type="number" min="0" autocomplete="off" value="${p.yearlyPrice ?? 0}"></label>`}
         </div>
         <div class="sa-sub-row">
             <label>Product limit<input class="sa-sub-products" type="number" min="0" autocomplete="off" value="${p.productLimit ?? 0}"></label>

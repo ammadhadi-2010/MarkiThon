@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const { getStep1, saveStep1, saveStep2, saveStep5, saveStep6 } = require('../controllers/onboardingController');
+const { getStep1, saveStep1, saveStep2, saveStep6 } = require('../controllers/onboardingController');
+const { saveStep5 } = require('../controllers/onboardingPackageController');
 const staff = require('../controllers/onboardingStaffController');
 const { requireOnboardingShop } = require('../middleware/requireOnboardingShop');
 

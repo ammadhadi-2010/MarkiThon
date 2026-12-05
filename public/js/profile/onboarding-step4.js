@@ -30,6 +30,7 @@ function paintPackageCards() {
     if (field) field.value = obSelectedPlan;
     const cycleField = document.getElementById('obBillingCycle');
     if (cycleField) cycleField.value = obBillingCycle;
+    if (typeof paintLockedPlanButtons === 'function') paintLockedPlanButtons();
 }
 
 function paintPackage(name) {
@@ -39,10 +40,15 @@ function paintPackage(name) {
 
 function fillPackage(row) {
     if (!row) return;
-    obSelectedPlan = row.selectedPackage || 'Basic';
+    obSelectedPlan = row.selectedPackage || row.packageName || 'Basic';
     obBillingCycle = row.billingCycle === 'yearly' ? 'yearly' : 'monthly';
+    if (typeof paintPackageLock === 'function') paintPackageLock(row);
     document.querySelectorAll('#obBillToggle button').forEach((btn) => {
         btn.classList.toggle('on', btn.dataset.bill === obBillingCycle);
+        if (typeof obPackageLocked === 'function' && obPackageLocked()) {
+            btn.disabled = true;
+            btn.setAttribute('aria-disabled', 'true');
+        }
     });
     paintPackage(obSelectedPlan);
 }
@@ -88,6 +94,11 @@ async function submitSubscription(extra) {
 
 async function saveOnboardingStep4(event) {
     event.preventDefault();
+    if (typeof obPackageLocked === 'function' && obPackageLocked()) {
+        showObStep(5);
+        if (typeof loadStaffStep === 'function') loadStaffStep().catch(() => {});
+        return;
+    }
     const plan = selectedPlanRow();
     const amount = obPlanPrice(plan);
     if (amount > 0) {
@@ -99,6 +110,7 @@ async function saveOnboardingStep4(event) {
 
 function bindOnboardingStep4() {
     document.getElementById('obBillToggle').addEventListener('click', (event) => {
+        if (typeof obPackageLocked === 'function' && obPackageLocked()) return;
         const btn = event.target.closest('[data-bill]');
         if (!btn) return;
         obBillingCycle = btn.dataset.bill;
@@ -108,6 +120,7 @@ function bindOnboardingStep4() {
         paintPackageCards();
     });
     document.getElementById('obPlanGrid').addEventListener('click', (event) => {
+        if (typeof obPackageLocked === 'function' && obPackageLocked()) return;
         const card = event.target.closest('[data-plan]');
         if (card) paintPackage(card.dataset.plan);
     });

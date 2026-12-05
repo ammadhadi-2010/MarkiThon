@@ -1,6 +1,7 @@
 const SubscriptionPackage = require('../models/SubscriptionPackage');
 const SubscriptionHistory = require('../models/SubscriptionHistory');
 const { loadAndSync, computeStatus, mirrorShopRow } = require('../utils/subscriptionExpiry');
+const { withPeriodFields } = require('../utils/packageLock');
 const { listManagedShops, nextEndDate, seedPackages } = require('../utils/adminSubscription');
 
 function presentPackage(row) {
@@ -101,7 +102,8 @@ exports.renewShop = async (req, res) => {
             extensionNote: String(body.notes || row.extensionNote || '').trim() || null
         };
         patch.subscriptionStatus = computeStatus(patch, Date.now());
-        await row.update(patch);
+        if (pack) patch.packageName = pack.name;
+        await row.update(withPeriodFields(patch, row));
         await mirrorShopRow(shopId, patch);
         await SubscriptionHistory.create({
             shopId,

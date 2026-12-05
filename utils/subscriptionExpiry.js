@@ -1,6 +1,7 @@
 const ShopSubscription = require('../models/ShopSubscription');
 const Shop = require('../models/Shop');
 const { findPlan } = require('./subscriptionPlans');
+const { withPeriodFields, presentPackageLock, packageLabel } = require('./packageLock');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const GRACE_MS = 3 * DAY_MS;
@@ -10,7 +11,7 @@ function cycleDays(cycle) {
 }
 
 function endMs(row) {
-    const stamp = Date.parse(row && row.subscriptionEndDate);
+    const stamp = Date.parse(row && (row.packageExpiresAt || row.subscriptionEndDate));
     return Number.isFinite(stamp) ? stamp : 0;
 }
 
@@ -30,15 +31,17 @@ function computeStatus(row, now) {
 
 function snapshot(row, now) {
     const status = computeStatus(row, now);
+    const lock = presentPackageLock(row, now);
     return {
-        subscriptionPlan: (row && (row.subscriptionPlan || row.selectedPackage)) || 'Basic',
-        subscriptionStartDate: row && row.subscriptionStartDate ? new Date(row.subscriptionStartDate).toISOString() : '',
-        subscriptionEndDate: row && row.subscriptionEndDate ? new Date(row.subscriptionEndDate).toISOString() : '',
+        subscriptionPlan: lock.packageName || 'Basic',
+        subscriptionStartDate: lock.packageStartedAt,
+        subscriptionEndDate: lock.packageExpiresAt,
         subscriptionStatus: status,
         remainingDays: remainingDays(row, now),
-        billingCycle: (row && row.billingCycle) || 'monthly',
+        billingCycle: lock.billingCycle,
         serverNow: now,
-        expired: status === 'expired'
+        expired: status === 'expired',
+        packageLock: lock
     };
 }
 
@@ -96,10 +99,14 @@ async function loadAndSync(shopId) {
             ShopId: id
         });
     }
-    if (!row.subscriptionEndDate) {
-        const seeded = termPatch(row, row.billingCycle || 'monthly', true);
+    if (!row.subscriptionEndDate && !row.packageExpiresAt && packageLabel(row)) {
+        const seeded = withPeriodFields(termPatch(row, row.billingCycle || 'monthly', true), row);
         await row.update(seeded);
         await mirrorShopRow(id, seeded);
+        await row.reload();
+    } else if (row.subscriptionEndDate && !row.packageExpiresAt) {
+        const synced = withPeriodFields({}, row);
+        await row.update(synced);
         await row.reload();
     }
     const status = computeStatus(row, Date.now());
@@ -139,6 +146,7 @@ async function applyTerm(row, body) {
         }), body.billingCycle || row.billingCycle || 'monthly', true);
     }
     if (!Object.keys(patch).length) return { row };
+    patch = withPeriodFields(patch, row);
     await row.update(patch);
     await mirrorShopRow(shopId, patch);
     await row.reload();

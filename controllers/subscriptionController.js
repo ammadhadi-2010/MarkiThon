@@ -8,6 +8,7 @@ const {
 } = require('../utils/subscriptionPlans');
 const { activeShopId } = require('../utils/shopScope');
 const { loadAndSync, applyTerm, snapshot } = require('../utils/subscriptionExpiry');
+const { rejectPackageSwitch, presentPackageLock, withPeriodFields } = require('../utils/packageLock');
 
 async function getOrCreateSub() {
     return loadAndSync(await activeShopId());
@@ -63,10 +64,20 @@ exports.subscribeStep4 = async (req, res) => {
             paymentStatus = method === 'Card' ? 'active' : 'pending';
         }
         const row = await getOrCreateSub();
+        const gate = rejectPackageSwitch(row, plan.id, billingCycle);
+        if (gate && gate.blocked) return res.status(gate.status).json(gate.body);
+        if (gate && gate.skip) {
+            return res.status(200).json({
+                message: 'Active plan is locked until expiry. Other profile details can still be updated.',
+                profile: row,
+                packageLock: gate.lock
+            });
+        }
         const limits = limitsForShop(plan, row);
-        await row.update({
+        await row.update(withPeriodFields({
             selectedPackage: plan.id,
             subscriptionPlan: plan.id,
+            packageName: plan.label || plan.id,
             monthlyPrice: plan.monthlyPrice,
             yearlyPrice: plan.yearlyPrice,
             billingCycle,
@@ -75,13 +86,15 @@ exports.subscribeStep4 = async (req, res) => {
             paymentMethod: amount > 0 ? method : 'Free',
             transactionReference: trx || null,
             paymentStatus
-        });
+        }, row));
         await applyTerm(row, { resetCycle: true, billingCycle, selectedPackage: plan.id });
+        await row.reload();
         res.status(200).json({
             message: paymentStatus === 'pending'
                 ? 'Payment submitted for admin approval.'
                 : 'Subscription plan activated.',
-            profile: row
+            profile: row,
+            packageLock: presentPackageLock(row)
         });
     } catch (error) {
         res.status(500).json({ message: 'Could not save the subscription plan.' });

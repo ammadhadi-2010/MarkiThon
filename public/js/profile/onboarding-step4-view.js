@@ -1,6 +1,7 @@
 function onboardingStep4Markup() {
     return `
         <form id="obForm4" class="ob-panel" data-obstep="4" hidden autocomplete="off">
+            <div id="obPackLockBar" class="ob-pack-lock" hidden></div>
             <div class="ob-bill-toggle" id="obBillToggle">
                 <button type="button" class="on" data-bill="monthly">Monthly</button>
                 <button type="button" data-bill="yearly">Yearly</button>

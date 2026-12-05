@@ -124,6 +124,7 @@ exports.getStep1 = async (req, res) => {
         const { shopOpsFlags } = require('../utils/shopOpsAccess');
         const flags = await shopOpsFlags(req.vendor || { shopId: profile.ShopId, status: '' });
         data.accountKind = flags.accountKind;
+        data.packageLock = require('../utils/packageLock').presentPackageLock(sub);
         if (req.vendorToken) data.vendorToken = req.vendorToken;
         res.status(200).json(data);
     } catch (error) {
@@ -178,30 +179,6 @@ exports.saveStep2 = async (req, res) => {
         });
     } catch (error) {
         res.status(500).json({ message: 'Error saving product types', error: error.message });
-    }
-};
-
-exports.saveStep5 = async (req, res) => {
-    try {
-        const { findPlan, limitsForShop } = require('../utils/subscriptionPlans');
-        const plan = findPlan(req.body.selectedPackage);
-        const row = await getOrCreateSub();
-        const billingCycle = req.body.billingCycle === 'yearly' ? 'yearly' : 'monthly';
-        const limits = limitsForShop(plan, row);
-        await row.update({
-            selectedPackage: plan?.id || 'Basic',
-            subscriptionPlan: plan?.id || 'Basic',
-            monthlyPrice: plan?.monthlyPrice || 0,
-            yearlyPrice: plan?.yearlyPrice || 0,
-            billingCycle,
-            productLimit: limits.productLimit,
-            orderLimit: limits.orderLimit
-        });
-        const { applyTerm } = require('../utils/subscriptionExpiry');
-        await applyTerm(row, { resetCycle: true, billingCycle, selectedPackage: plan?.id || 'Basic' });
-        res.status(200).json({ message: 'Package plan saved.', profile: row });
-    } catch (error) {
-        res.status(500).json({ message: 'Error saving package', error: error.message });
     }
 };
 

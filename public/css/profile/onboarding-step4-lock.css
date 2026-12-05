@@ -1,0 +1,53 @@
+.ob-pack-lock {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(250, 204, 21, 0.08);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    color: #fde68a;
+}
+.ob-pack-lock[hidden] { display: none !important; }
+.ob-pack-lock p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #e2e8f0;
+}
+.ob-pack-lock-badge {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #1e293b;
+    border: 1px solid rgba(250, 204, 21, 0.5);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #facc15;
+}
+#obForm4.is-pack-locked #obBillToggle button,
+#obForm4.is-pack-locked .ob-plan-btn,
+#obForm4.is-pack-locked .ob-plan {
+    opacity: 0.55;
+    pointer-events: none;
+    cursor: not-allowed;
+    filter: grayscale(0.25);
+}
+#obForm4.is-pack-locked #obNext4 {
+    pointer-events: auto;
+    opacity: 1;
+    filter: none;
+}
+
+@media (max-width: 700px) {
+    .ob-pack-lock {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px 12px;
+    }
+    .ob-pack-lock-badge { align-self: flex-start; }
+    .ob-pack-lock p { font-size: 12px; }
+}

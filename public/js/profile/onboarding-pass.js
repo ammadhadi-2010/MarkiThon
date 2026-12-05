@@ -1,3 +1,5 @@
+let obHasLocalPassword = true;
+
 function obPassToken() {
     if (typeof sessionToken === 'function' && sessionToken()) return sessionToken();
     if (typeof shopkeeperToken === 'function') return shopkeeperToken();
@@ -8,6 +10,34 @@ function obGoogleSession() {
     const token = obPassToken();
     const payload = typeof jwtPayload === 'function' ? jwtPayload(token) : null;
     return Boolean(payload && (payload.provider === 'google' || payload.role === 'customer'));
+}
+
+function paintObPasswordMode(row) {
+    if (row && typeof row.hasLocalPassword === 'boolean') {
+        obHasLocalPassword = row.hasLocalPassword;
+    } else if (row && row.authProvider === 'google') {
+        obHasLocalPassword = false;
+    } else if (!row) {
+        obHasLocalPassword = !obGoogleSession();
+    }
+    const wrap = document.getElementById('obCurrentPassWrap');
+    const label = document.getElementById('obCurrentPassLabel');
+    const input = document.getElementById('obCurrentPass');
+    if (!wrap) return;
+    wrap.hidden = false;
+    wrap.classList.toggle('is-set-pass', !obHasLocalPassword);
+    if (label) {
+        label.textContent = obHasLocalPassword
+            ? 'Current Password'
+            : 'Set Password for Email Login';
+    }
+    if (input) {
+        input.required = obHasLocalPassword;
+        input.placeholder = obHasLocalPassword
+            ? ''
+            : 'Optional — leave blank to set a new password';
+        input.setAttribute('autocomplete', obHasLocalPassword ? 'current-password' : 'new-password');
+    }
 }
 
 function obPassNote(message, bad) {
@@ -38,17 +68,18 @@ function bindObPassword() {
     if (!save || !box || save.dataset.bound) return;
     save.dataset.bound = '1';
     if (typeof bindPasswordToggles === 'function') bindPasswordToggles(box);
-    const wrap = document.getElementById('obCurrentPassWrap');
-    if (wrap) wrap.hidden = obGoogleSession();
+    paintObPasswordMode();
     save.addEventListener('click', async () => {
-        const google = obGoogleSession();
-        const wrap = document.getElementById('obCurrentPassWrap');
-        if (wrap) wrap.hidden = google;
-        const currentPassword = document.getElementById('obCurrentPass').value;
-        const newPassword = document.getElementById('obNewPass').value;
-        const confirmPassword = document.getElementById('obConfirmPass').value;
-        if ((!google && !currentPassword) || !newPassword || !confirmPassword) {
-            obPassNote('Fill in all password fields.', true);
+        paintObPasswordMode();
+        const currentPassword = String(document.getElementById('obCurrentPass').value || '').trim();
+        const newPassword = String(document.getElementById('obNewPass').value || '').trim();
+        const confirmPassword = String(document.getElementById('obConfirmPass').value || '').trim();
+        if (obHasLocalPassword && !currentPassword) {
+            obPassNote('Enter your current password.', true);
+            return;
+        }
+        if (!newPassword || !confirmPassword) {
+            obPassNote('Enter and confirm the new password.', true);
             return;
         }
         if (newPassword.length < 6) {
@@ -61,6 +92,11 @@ function bindObPassword() {
         }
         try {
             const data = await obChangePassword({ currentPassword, newPassword, confirmPassword });
+            obHasLocalPassword = true;
+            if (data.profile && typeof data.profile.hasLocalPassword === 'boolean') {
+                obHasLocalPassword = data.profile.hasLocalPassword;
+            }
+            paintObPasswordMode({ hasLocalPassword: obHasLocalPassword });
             if (typeof clearObPassDraft === 'function') clearObPassDraft();
             if (typeof resetPasswordFields === 'function') resetPasswordFields(box);
             else {
@@ -77,3 +113,5 @@ function bindObPassword() {
     });
     if (typeof disableAutofill === 'function') disableAutofill(box);
 }
+
+window.paintObPasswordMode = paintObPasswordMode;

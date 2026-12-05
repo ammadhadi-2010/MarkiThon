@@ -95,9 +95,9 @@ function onboardingPassMarkup() {
         <section class="ob-pass-card" id="obPassCard" hidden>
             <p class="ob-label">Password Management</p>
             <div id="obPassForm" autocomplete="off">
-                <label id="obCurrentPassWrap">Current Password
+                <label id="obCurrentPassWrap"><span id="obCurrentPassLabel">Current Password</span>
                     <span class="pw-field">
-                        <input id="obCurrentPass" name="obCurrentPass" type="password" autocomplete="off">
+                        <input id="obCurrentPass" name="obCurrentPass" type="password" autocomplete="current-password">
                         <button type="button" class="pw-toggle" aria-label="Show password"></button>
                     </span>
                 </label>

@@ -193,7 +193,11 @@
 }
 .ob-pass-note { min-height: 1.2em; margin: 0 0 10px; color: #86efac; font-size: 0.86rem; }
 .ob-pass-note.is-bad { color: #fecaca; }
+#obCurrentPassWrap.is-set-pass #obCurrentPassLabel { color: #fde68a; }
 @media (max-width: 900px) {
     .ob-final-grid, .ob-store-share { grid-template-columns: 1fr; }
     .ob-qr-card { max-width: 240px; }
+    .ob-pass-card { padding: 12px; }
+    .ob-pass-card label { font-size: 0.86rem; }
+    .ob-pass-card .pw-field input { min-height: 44px; }
 }

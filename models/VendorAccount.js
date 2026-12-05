@@ -11,6 +11,8 @@ const VendorAccount = sequelize.define('VendorAccount', {
     phone: { type: DataTypes.STRING, allowNull: true, defaultValue: '' },
     address: { type: DataTypes.TEXT, allowNull: false },
     password: { type: DataTypes.STRING, allowNull: false },
+    authProvider: { type: DataTypes.STRING, allowNull: true },
+    hasLocalPassword: { type: DataTypes.BOOLEAN, allowNull: true },
     imageUrl: { type: DataTypes.TEXT },
     status: { type: DataTypes.STRING, allowNull: false, defaultValue: 'Pending Admin Approval' },
     shopId: { type: DataTypes.INTEGER, allowNull: true },

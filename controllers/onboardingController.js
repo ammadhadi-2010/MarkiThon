@@ -125,6 +125,9 @@ exports.getStep1 = async (req, res) => {
         const flags = await shopOpsFlags(req.vendor || { shopId: profile.ShopId, status: '' });
         data.accountKind = flags.accountKind;
         data.packageLock = require('../utils/packageLock').presentPackageLock(sub);
+        const passFlags = await require('../utils/vendorPassword').passwordFlags(req.vendor);
+        data.hasLocalPassword = passFlags.hasLocalPassword;
+        data.authProvider = passFlags.authProvider;
         if (req.vendorToken) data.vendorToken = req.vendorToken;
         res.status(200).json(data);
     } catch (error) {

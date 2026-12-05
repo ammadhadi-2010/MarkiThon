@@ -27,6 +27,8 @@ function publicVendor(row) {
         verified: vendor.status === 'Active',
         biometricEnabled: Boolean(vendor.biometricEnabled),
         hasWebAuthn: Boolean(vendor.webauthnCredId),
+        hasLocalPassword: vendor.hasLocalPassword,
+        authProvider: vendor.authProvider || 'email',
         accountKind: 'visitor',
         referralCode: vendor.referralCode || vendor.shopkeeperId || ''
     };

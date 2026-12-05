@@ -68,6 +68,8 @@ async function vendorRegister(req, res) {
             phone,
             address,
             password: await hashPassword(password),
+            authProvider: 'email',
+            hasLocalPassword: true,
             status: PENDING
         });
         await ensureVendorShopBound(vendor);
@@ -107,6 +109,9 @@ async function vendorMe(req, res) {
         vendor.shopId = shopId || vendor.shopId;
         const flags = await shopOpsFlags(vendor);
         const user = withOpsFlags(publicVendor(vendor), flags);
+        const passFlags = await require('../utils/vendorPassword').passwordFlags(vendor);
+        user.hasLocalPassword = passFlags.hasLocalPassword;
+        user.authProvider = passFlags.authProvider;
         if (!user.imageUrl) {
             user.imageUrl = await shopkeeperPhotoUrl(shopId || vendor.shopId);
         }

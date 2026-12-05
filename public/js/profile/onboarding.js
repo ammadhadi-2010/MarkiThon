@@ -158,6 +158,7 @@ function fillOnboarding(row) {
     if (typeof applyShopProfile === 'function') {
         applyShopProfile({ shopName: row.shopName, ownerName: row.ownerName });
     }
+    if (typeof paintObPasswordMode === 'function') paintObPasswordMode(row);
 }
 
 async function loadOnboardingStep1() {

@@ -24,6 +24,10 @@ async function vendorFromCustomer(buyer) {
     }
     const name = String(buyer.name || email.split('@')[0] || 'Owner').trim().slice(0, 80) || 'Owner';
     const phone = String(buyer.phone || '').replace(/[^\d]/g, '');
+    const google = buyer.authProvider === 'google' || !buyer.password;
+    const localHash = buyer.password && /^\$2[aby]\$/.test(String(buyer.password || ''))
+        ? buyer.password
+        : null;
     vendor = await VendorAccount.create({
         shopkeeperId: await nextShopkeeperId(),
         shopName: name,
@@ -31,7 +35,9 @@ async function vendorFromCustomer(buyer) {
         email,
         phone: phone.length >= 10 ? phone : '',
         address: String(buyer.address || '').trim() || 'Address pending',
-        password: await hashPassword('google:' + crypto.randomBytes(18).toString('hex')),
+        password: localHash || await hashPassword('google:' + crypto.randomBytes(18).toString('hex')),
+        authProvider: google ? 'google' : 'email',
+        hasLocalPassword: Boolean(localHash) && !google,
         status: PENDING
     });
     await ensureVendorShopBound(vendor);

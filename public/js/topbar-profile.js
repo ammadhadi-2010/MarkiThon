@@ -107,24 +107,11 @@ function bindTopbarProfile() {
         }
         const logout = event.target.closest('#topLogoutBtn');
         if (!logout) return;
-        try {
-            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include', body: '{}' });
-        } catch (error) {
-            /* clear local session anyway */
+        if (typeof authSignOutAndGo === 'function') {
+            await authSignOutAndGo('/login');
+            return;
         }
-        if (typeof authClearAllSessions === 'function') {
-            authClearAllSessions();
-        } else {
-            localStorage.removeItem('mtAuthToken');
-            localStorage.removeItem('mtAuthToken:admin');
-            localStorage.removeItem('mtAuthToken:vendor');
-            localStorage.removeItem('mtAuthToken:customer');
-            localStorage.removeItem('vendor');
-            localStorage.removeItem('mtVendorUser');
-            localStorage.removeItem('mpBuyerToken');
-            localStorage.removeItem('mtShopId');
-        }
-        location.assign('/login');
+        location.replace('/login?signedOut=1');
     });
 
     fetch('/api/auth/admin/me', { credentials: 'include' })

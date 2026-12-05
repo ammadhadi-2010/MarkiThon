@@ -212,12 +212,11 @@ function bindVendorProfile() {
             } catch (error) {
                 /* Clear local token anyway. */
             }
-            if (typeof authClearAllSessions === 'function') authClearAllSessions();
-            else {
-                localStorage.removeItem(VP_TOKEN_KEY);
-                localStorage.removeItem('mtAuthToken');
+            if (typeof authSignOutAndGo === 'function') {
+                await authSignOutAndGo('/vendor/login');
+                return;
             }
-            location.assign('/vendor/login');
+            location.replace('/vendor/login?signedOut=1');
         });
     }
     if (typeof disableAutofill === 'function') disableAutofill(root);

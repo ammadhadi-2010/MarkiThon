@@ -45,6 +45,13 @@
         return Boolean(vendorToken()) && !localApproved();
     }
 
+    if (typeof authIsSignedOut === 'function' && authIsSignedOut()) {
+        if (isShopOpPath(path) || isSettingsPath(path)) {
+            location.replace('/login?signedOut=1');
+        }
+        return;
+    }
+
     const adminToken = localStorage.getItem('mtAuthToken:admin') || '';
     try {
         const token = adminToken || vendorToken();
@@ -60,6 +67,7 @@
     }
 
     if (!isShopOpPath(path) && !isSettingsPath(path)) return;
+    window.mtAuthReady = false;
     if (isShopOpPath(path) && pendingSession()) location.replace('/settings');
     if (!navigator.onLine && localApproved() && isShopOpPath(path)) return;
 
@@ -70,6 +78,11 @@
     fetch('/api/auth/vendor/me', { credentials: 'include', headers })
         .then((response) => response.json().then((data) => ({ response, data })))
         .then(({ response, data }) => {
+            window.mtAuthReady = true;
+            if (typeof authIsSignedOut === 'function' && authIsSignedOut()) {
+                location.replace('/login?signedOut=1');
+                return;
+            }
             if (response.ok && data.user) {
                 if (typeof shopApplyApproval === 'function') shopApplyApproval(data.user);
                 const unlocked = data.user.opsUnlocked === true
@@ -81,12 +94,13 @@
             }
             if (!navigator.onLine && localApproved()) return;
             if (response.status === 401 || response.status === 403) {
-                if (isSettingsPath(location.pathname)) return;
-                location.replace('/login?reason=unauthorized&next='
-                    + encodeURIComponent('/dashboard'));
+                if (typeof authMarkSignedOut === 'function') authMarkSignedOut();
+                location.replace('/login?signedOut=1');
             }
         })
         .catch(() => {
+            window.mtAuthReady = true;
+            if (typeof authIsSignedOut === 'function' && authIsSignedOut()) return;
             if (isShopOpPath(location.pathname) && pendingSession()) {
                 location.replace('/settings');
             }

@@ -56,10 +56,12 @@ function setAuthCookie(res, token) {
 }
 
 function clearAuthCookie(res) {
-    res.setHeader(
-        'Set-Cookie',
-        COOKIE + '=; ' + cookieFlags(0)
-    );
+    const expired = 'Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/';
+    const prodBits = isProd ? '; Secure; SameSite=None' : '; SameSite=Lax';
+    res.setHeader('Set-Cookie', [
+        COOKIE + '=; ' + cookieFlags(0),
+        COOKIE + '=; ' + expired + prodBits
+    ]);
 }
 
 module.exports = {

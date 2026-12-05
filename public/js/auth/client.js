@@ -27,6 +27,7 @@ function authClearAllSessions() {
 
 function authSaveToken(role, token) {
     authClearAllSessions();
+    if (typeof authClearSignedOut === 'function') authClearSignedOut();
     localStorage.setItem(AUTH_TOKEN_KEY, token);
     localStorage.setItem(AUTH_TOKEN_KEY + ':' + role, token);
 }

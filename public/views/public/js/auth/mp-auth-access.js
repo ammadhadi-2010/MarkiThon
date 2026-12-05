@@ -50,6 +50,7 @@ function mpShopkeeperLaunchPath(path) {
 }
 
 function mpMaybeRedirectShopkeeper(user, force) {
+    if (typeof authIsSignedOut === 'function' && authIsSignedOut()) return false;
     const row = user || (typeof mpMenuSessionUser === 'function' ? mpMenuSessionUser() : null);
     if (!mpIsActiveShopkeeper(row)) return false;
     const path = String(location.pathname || '/');

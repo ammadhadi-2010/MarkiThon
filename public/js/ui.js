@@ -171,6 +171,7 @@ function syncAdminPath(name) {
 }
 
 function bootAdminPath() {
+    if (typeof authIsSignedOut === 'function' && authIsSignedOut()) return;
     if (typeof shopOpsUnlocked === 'function' && !shopOpsUnlocked()) {
         showView('settings', { skipPath: true, silent: true });
         return;

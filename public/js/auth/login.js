@@ -14,21 +14,21 @@ function authLoginRedirect(data) {
     const params = new URLSearchParams(location.search);
     const next = params.get('next');
     if (next && data.role === 'admin' && next.indexOf('/admin') === 0) {
-        location.assign(next);
+        location.replace(next);
         return;
     }
     const shopPending = data.role === 'shopkeeper' && (data.pending
         || (data.user && data.user.opsUnlocked !== true));
     if (shopPending) {
-        location.assign('/settings');
+        location.replace('/settings');
         return;
     }
     if (next && (next === '/settings' || next.indexOf('/settings/') === 0)
         && (data.role === 'shopkeeper' || data.role === 'customer')) {
-        location.assign(next);
+        location.replace(next);
         return;
     }
-    location.assign(data.redirect || (data.role === 'admin' ? '/admin' : data.role === 'shopkeeper' ? '/dashboard' : '/'));
+    location.replace(data.redirect || (data.role === 'admin' ? '/admin' : data.role === 'shopkeeper' ? '/dashboard' : '/'));
 }
 
 function authShowUnauthorized() {

@@ -99,11 +99,12 @@ async function login(req, res) {
         if (!buyer || buyer.role !== 'buyer') {
             return res.status(404).json({ message: 'No customer account matches these details.' });
         }
-        if (buyer.authProvider === 'google' || !buyer.password) {
-            return res.status(400).json({ message: 'Use Continue with Google for this account.' });
+        const { emailPasswordResult, GOOGLE_ONLY_MESSAGE } = require('../utils/emailPasswordGate');
+        const result = await emailPasswordResult(buyer, password);
+        if (result === 'google-only') {
+            return res.status(400).json({ message: GOOGLE_ONLY_MESSAGE });
         }
-        const match = await bcrypt.compare(password, buyer.password);
-        if (!match) return res.status(400).json({ message: 'Incorrect password.' });
+        if (result !== 'ok') return res.status(400).json({ message: 'Incorrect password.' });
         return sendBuyer(res, buyer, 200, req);
     } catch (error) {
         console.error('[auth] buyer login failed:', error.message);

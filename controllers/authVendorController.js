@@ -91,8 +91,14 @@ async function vendorLogin(req, res) {
         const password = String(req.body.password || '');
         const vendor = await VendorAccount.findOne({ where: { email } });
         if (!vendor) return res.status(401).json({ message: 'Invalid shopkeeper email or password.' });
-        const ok = await matchPassword(password, vendor.password);
-        if (!ok) return res.status(401).json({ message: 'Invalid shopkeeper email or password.' });
+        const { emailPasswordResult, GOOGLE_ONLY_MESSAGE } = require('../utils/emailPasswordGate');
+        const result = await emailPasswordResult(vendor, password);
+        if (result === 'google-only') {
+            return res.status(400).json({ message: GOOGLE_ONLY_MESSAGE });
+        }
+        if (result !== 'ok') {
+            return res.status(401).json({ message: 'Invalid shopkeeper email or password.' });
+        }
         return await sendVendor(res, vendor);
     } catch (error) {
         return res.status(500).json({ message: 'Could not sign in as a shopkeeper.' });

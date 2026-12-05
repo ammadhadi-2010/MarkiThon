@@ -193,6 +193,23 @@
 }
 .ob-pass-note { min-height: 1.2em; margin: 0 0 10px; color: #86efac; font-size: 0.86rem; }
 .ob-pass-note.is-bad { color: #fecaca; }
+.ob-pass-banner {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(34, 197, 94, 0.16);
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    color: #86efac;
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: 700;
+}
+.ob-pass-banner.is-bad {
+    background: rgba(248, 113, 113, 0.14);
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #fecaca;
+}
+.ob-pass-banner[hidden] { display: none !important; }
 #obCurrentPassWrap.is-set-pass #obCurrentPassLabel { color: #fde68a; }
 @media (max-width: 900px) {
     .ob-final-grid, .ob-store-share { grid-template-columns: 1fr; }

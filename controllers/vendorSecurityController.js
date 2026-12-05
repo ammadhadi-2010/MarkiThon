@@ -109,7 +109,7 @@ async function changePassword(req, res) {
         await applyNewPassword(vendor, check.next, gate.buyer);
         const flags = await passwordFlags(vendor);
         return res.status(200).json({
-            message: 'Password updated.',
+            message: 'Password updated — you can now sign in with Email & Password or Google',
             profile: Object.assign(publicVendor(vendor), flags)
         });
     } catch (error) {

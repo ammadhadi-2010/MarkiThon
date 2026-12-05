@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const BuyerAccount = require('../models/BuyerAccount');
-const { hashPassword, matchPassword, cleanEmail, validEmail } = require('../utils/authCrypto');
+const { hashPassword, cleanEmail, validEmail } = require('../utils/authCrypto');
 const { resolveAccountName } = require('../utils/authName');
 const { signAuth, setAuthCookie } = require('../utils/authToken');
 const { findByEmail } = require('../utils/findByEmail');
@@ -65,11 +65,12 @@ async function customerLogin(req, res) {
         if (!buyer || buyer.role !== 'buyer') {
             return res.status(401).json({ message: 'Invalid email or password.' });
         }
-        if (buyer.authProvider === 'google' || !buyer.password) {
-            return res.status(400).json({ message: 'Use Continue with Google for this account.' });
+        const { emailPasswordResult, GOOGLE_ONLY_MESSAGE } = require('../utils/emailPasswordGate');
+        const result = await emailPasswordResult(buyer, password);
+        if (result === 'google-only') {
+            return res.status(400).json({ message: GOOGLE_ONLY_MESSAGE });
         }
-        const ok = await matchPassword(password, buyer.password);
-        if (!ok) return res.status(401).json({ message: 'Invalid email or password.' });
+        if (result !== 'ok') return res.status(401).json({ message: 'Invalid email or password.' });
         return sendCustomer(res, buyer, 200, req);
     } catch (error) {
         return res.status(500).json({ message: 'Could not sign in.' });
@@ -138,6 +139,7 @@ async function customerReset(req, res) {
             return res.status(400).json({ message: 'This reset code is invalid or expired.' });
         }
         buyer.password = await hashPassword(password);
+        buyer.hasLocalPassword = true;
         buyer.set('preferences', Object.assign({}, prefs, { resetToken: '', resetExpires: 0 }));
         buyer.changed('preferences', true);
         await buyer.save();

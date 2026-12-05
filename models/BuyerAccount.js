@@ -8,6 +8,7 @@ const BuyerAccount = sequelize.define('BuyerAccount', {
     email: { type: DataTypes.STRING, unique: true },
     phone: { type: DataTypes.STRING, unique: true },
     password: { type: DataTypes.STRING },
+    hasLocalPassword: { type: DataTypes.BOOLEAN, allowNull: true },
     authProvider: { type: DataTypes.STRING, allowNull: false, defaultValue: 'email' },
     googleSub: { type: DataTypes.STRING, unique: true },
     preferences: { type: DataTypes.JSON, defaultValue: {} },

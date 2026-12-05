@@ -1,6 +1,6 @@
 const VendorAccount = require('../models/VendorAccount');
 const BuyerAccount = require('../models/BuyerAccount');
-const { matchPassword, cleanEmail, validEmail } = require('../utils/authCrypto');
+const { cleanEmail, validEmail } = require('../utils/authCrypto');
 const { signAuth, setAuthCookie } = require('../utils/authToken');
 const { publicAdmin, verifyAdmin, findAdminByEmail, ensureOfficialAdmin } = require('../utils/admin/authStore');
 const { ensureOfficialShopkeeper } = require('../utils/vendorProfile');
@@ -8,6 +8,7 @@ const { issueVendorSession } = require('../utils/vendorSession');
 const { recordAccountLogin } = require('../utils/recordLogin');
 const { isPlatformAdminEmail } = require('../utils/platformEmails');
 const { isDbReady, isConnectionError } = require('../config/dbState');
+const { emailPasswordResult, GOOGLE_ONLY_MESSAGE } = require('../utils/emailPasswordGate');
 
 function publicCustomer(row) {
     const buyer = row.toJSON ? row.toJSON() : row;
@@ -58,33 +59,46 @@ async function unifiedLogin(req, res) {
             });
         }
 
-        const buyer = await BuyerAccount.findOne({ where: { email } });
-        if (buyer && buyer.role === 'buyer' && buyer.password) {
-            if (buyer.authProvider === 'google') {
-                return res.status(400).json({ message: 'Use Continue with Google for this account.' });
-            }
-            const ok = await matchPassword(password, buyer.password);
-            if (!ok) return res.status(401).json({ message: 'Invalid email or password.' });
-            await recordAccountLogin(buyer, 'customer', 'email', req);
-            const token = signAuth({ sub: buyer.id, role: 'customer', provider: buyer.authProvider }, '30d');
-            setAuthCookie(res, token);
-            return res.status(200).json({
-                token,
-                role: 'customer',
-                accountKind: 'customer',
-                redirect: '/',
-                user: publicCustomer(buyer),
-                message: 'Signed in as customer.'
-            });
-        }
-
         const vendor = await VendorAccount.findOne({ where: { email } });
-        if (vendor) {
-            const ok = await matchPassword(password, vendor.password);
-            if (!ok) return res.status(401).json({ message: 'Invalid email or password.' });
+        const vendorResult = await emailPasswordResult(vendor, password);
+        if (vendorResult === 'ok') {
             return issueVendorSession(res, vendor, { source: 'email' });
         }
+        if (vendorResult === 'bad') {
+            return res.status(401).json({ message: 'Invalid email or password.' });
+        }
 
+        const buyer = await BuyerAccount.findOne({ where: { email } });
+        if (buyer && buyer.role === 'buyer') {
+            const buyerResult = await emailPasswordResult(buyer, password);
+            if (buyerResult === 'ok') {
+                await recordAccountLogin(buyer, 'customer', 'email', req);
+                const token = signAuth({
+                    sub: buyer.id,
+                    role: 'customer',
+                    provider: buyer.authProvider
+                }, '30d');
+                setAuthCookie(res, token);
+                return res.status(200).json({
+                    token,
+                    role: 'customer',
+                    accountKind: 'customer',
+                    redirect: '/',
+                    user: publicCustomer(buyer),
+                    message: 'Signed in as customer.'
+                });
+            }
+            if (buyerResult === 'google-only' || vendorResult === 'google-only') {
+                return res.status(400).json({ message: GOOGLE_ONLY_MESSAGE });
+            }
+            if (buyerResult === 'bad') {
+                return res.status(401).json({ message: 'Invalid email or password.' });
+            }
+        }
+
+        if (vendorResult === 'google-only') {
+            return res.status(400).json({ message: GOOGLE_ONLY_MESSAGE });
+        }
         return res.status(401).json({ message: 'Invalid email or password.' });
     } catch (error) {
         console.error('[auth] unified login failed:', error.message);

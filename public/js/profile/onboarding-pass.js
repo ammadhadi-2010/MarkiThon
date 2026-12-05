@@ -47,6 +47,18 @@ function obPassNote(message, bad) {
     el.classList.toggle('is-bad', Boolean(bad));
 }
 
+function obPassBanner(message, bad) {
+    const bar = document.getElementById('obPassBanner');
+    if (!bar) {
+        obPassNote(message, bad);
+        return;
+    }
+    bar.hidden = !message;
+    bar.textContent = message || '';
+    bar.classList.toggle('is-bad', Boolean(bad));
+    obPassNote(bad ? message : '', bad);
+}
+
 async function obChangePassword(body) {
     const headers = { 'Content-Type': 'application/json' };
     const token = obPassToken();
@@ -75,19 +87,19 @@ function bindObPassword() {
         const newPassword = String(document.getElementById('obNewPass').value || '').trim();
         const confirmPassword = String(document.getElementById('obConfirmPass').value || '').trim();
         if (obHasLocalPassword && !currentPassword) {
-            obPassNote('Enter your current password.', true);
+            obPassBanner('Enter your current password.', true);
             return;
         }
         if (!newPassword || !confirmPassword) {
-            obPassNote('Enter and confirm the new password.', true);
+            obPassBanner('Enter and confirm the new password.', true);
             return;
         }
         if (newPassword.length < 6) {
-            obPassNote('Use a new password of at least 6 characters.', true);
+            obPassBanner('Use a new password of at least 6 characters.', true);
             return;
         }
         if (newPassword !== confirmPassword) {
-            obPassNote('New password and confirmation do not match.', true);
+            obPassBanner('New password and confirmation do not match.', true);
             return;
         }
         try {
@@ -104,10 +116,12 @@ function bindObPassword() {
                 document.getElementById('obNewPass').value = '';
                 document.getElementById('obConfirmPass').value = '';
             }
-            obPassNote(data.message || 'Password updated.');
-            if (typeof showToast === 'function') showToast(data.message || 'Password updated.');
+            const saved = data.message
+                || 'Password updated — you can now sign in with Email & Password or Google';
+            obPassBanner(saved, false);
+            if (typeof showToast === 'function') showToast(saved);
         } catch (error) {
-            obPassNote(error.message, true);
+            obPassBanner(error.message, true);
             if (typeof showToast === 'function') showToast(error.message);
         }
     });

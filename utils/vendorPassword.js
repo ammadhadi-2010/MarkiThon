@@ -55,6 +55,7 @@ async function applyNewPassword(vendor, nextPassword, buyer) {
     const row = buyer || await linkedBuyer(vendor);
     if (row) {
         row.password = hashed;
+        row.hasLocalPassword = true;
         await row.save();
     }
     return hashed;

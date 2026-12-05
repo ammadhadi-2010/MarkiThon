@@ -7,6 +7,8 @@
     }
 
     function isShopOpPath(value) {
+        const hash = String(location.hash || '').replace(/^#\/?/, '');
+        if (hash && hash !== 'settings') return true;
         if (isSettingsPath(value)) return false;
         return value === '/app' || value.indexOf('/app/') === 0
             || value === '/dashboard' || value.indexOf('/dashboard/') === 0
@@ -40,7 +42,6 @@
     }
 
     function pendingSession() {
-        if (typeof shopIsPending === 'function') return shopIsPending();
         return Boolean(vendorToken()) && !localApproved();
     }
 

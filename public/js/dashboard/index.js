@@ -103,5 +103,6 @@ document.addEventListener('DOMContentLoaded', () => {
     root.innerHTML = dashboardMarkup();
     disableAutofill(root);
     bindDashboard();
+    if (typeof shopOpsUnlocked === 'function' && !shopOpsUnlocked()) return;
     refreshDashboard().catch((e) => showToast(e.message));
 });

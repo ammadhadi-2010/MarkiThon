@@ -26,17 +26,6 @@
         }
     }
 
-    function jwtPayload() {
-        return decodeJwt(vendorToken());
-    }
-
-    function hasVendorSession() {
-        const user = storedUser();
-        if (user && (user.role === 'vendor' || user.shopName || user.id)) return true;
-        const payload = jwtPayload();
-        return Boolean(payload && (payload.role === 'vendor' || payload.role === 'shopkeeper'));
-    }
-
     function flagsFromUser(user) {
         const row = user || {};
         if (row.opsUnlocked === true) return { approved: true, submitted: true };
@@ -51,20 +40,25 @@
         return bits.approved && bits.submitted;
     }
 
-    function shopIsApproved() {
-        return shopOpsUnlocked();
+    function shopIsPending() {
+        return !shopOpsUnlocked();
     }
 
-    function shopIsPending() {
-        const payload = jwtPayload();
-        if (payload && (payload.role === 'customer' || payload.role === 'buyer')
-            && !hasVendorSession()) return false;
-        return hasVendorSession() && !shopOpsUnlocked();
+    function shopRoleLabel(user) {
+        const bits = flagsFromUser(Object.assign({}, storedUser(), user || {}));
+        if (bits.approved && bits.submitted) return 'Shopkeeper';
+        if (bits.submitted) return 'Pending Approval';
+        return 'Visitor';
+    }
+
+    function shopPaintRole(user) {
+        const role = document.querySelector('#topProfile .profile span, .profile span');
+        if (role) role.textContent = shopRoleLabel(user);
     }
 
     function paintBar() {
         let bar = document.getElementById('mtPendingBar');
-        if (!bar) {
+        if (!bar && document.body) {
             bar = document.createElement('p');
             bar.id = 'mtPendingBar';
             bar.className = 'mt-pending-bar';
@@ -72,10 +66,16 @@
             document.body.insertBefore(bar, document.body.firstChild);
         }
         const locked = shopIsPending();
-        bar.hidden = !locked;
-        bar.textContent = NOTICE;
-        document.body.classList.toggle('shop-pending', locked);
-        document.body.classList.toggle('shop-visitor', locked);
+        if (bar) {
+            bar.hidden = !locked;
+            bar.textContent = NOTICE;
+        }
+        document.documentElement.classList.toggle('shop-lock-boot', locked);
+        if (document.body) {
+            document.body.classList.toggle('shop-pending', locked);
+            document.body.classList.toggle('shop-visitor', locked);
+        }
+        shopPaintRole();
     }
 
     function trimNav() {
@@ -84,14 +84,31 @@
         const locked = shopIsPending();
         nav.querySelectorAll('.nav-item').forEach((btn) => {
             const settings = btn.dataset.view === 'settings';
-            btn.hidden = locked && !settings;
+            btn.disabled = locked && !settings;
+            btn.setAttribute('aria-disabled', locked && !settings ? 'true' : 'false');
+            btn.classList.toggle('shop-nav-locked', locked && !settings);
             if (locked) btn.classList.toggle('active', settings);
+        });
+    }
+
+    function hideLockedViews() {
+        if (!shopIsPending()) return;
+        document.querySelectorAll('.view').forEach((view) => {
+            view.classList.toggle('active', view.id === 'view-settings');
         });
     }
 
     function shopPaintLock() {
         paintBar();
         trimNav();
+        hideLockedViews();
+    }
+
+    function confirmPending() {
+        if (liveOps) return !(liveOps.approved && liveOps.submitted);
+        const user = storedUser();
+        return Boolean(user && (user.id || user.shopName || user.role === 'vendor'))
+            && !shopOpsUnlocked();
     }
 
     function shopApplyApproval(user) {
@@ -104,30 +121,63 @@
             /* ignore */
         }
         shopPaintLock();
+        shopPaintRole(user);
         if (typeof renderNav === 'function') renderNav();
         trimNav();
         if (typeof paintDashReferral === 'function') paintDashReferral(user);
+        if (typeof showView !== 'function') return;
+        const onSettings = location.pathname === '/settings'
+            || location.pathname.indexOf('/settings/') === 0;
+        if (shopOpsUnlocked()) {
+            const path = typeof viewFromPath === 'function'
+                ? viewFromPath(location.pathname) : '';
+            if (!onSettings && path) showView(path, { skipPath: true });
+            return;
+        }
+        showView('settings', { skipPath: false, silent: true });
     }
 
     function shopGuardView(name, opts) {
         shopPaintLock();
-        if (!shopIsPending() || name === 'settings') return name;
-        if (!opts || !opts.skipPath) {
-            if (typeof showToast === 'function') showToast(NOTICE);
+        if (shopOpsUnlocked() || name === 'settings') return name === 'settings' ? 'settings' : name;
+        if ((!opts || !opts.silent) && (!opts || !opts.skipPath) && typeof showToast === 'function') {
+            showToast(NOTICE);
         }
-        if (location.pathname !== '/settings' && location.pathname.indexOf('/settings/') !== 0) {
+        if (confirmPending() && location.pathname !== '/settings'
+            && location.pathname.indexOf('/settings/') !== 0) {
             history.replaceState({ view: 'settings' }, '', '/settings');
         }
         return 'settings';
     }
 
-    window.shopIsApproved = shopIsApproved;
+    function shopLockClicks(event) {
+        if (shopOpsUnlocked()) return;
+        const hit = event.target.closest(
+            '[data-view], [data-dashact], [data-invquick], [data-dashorder], [data-storesec]'
+        );
+        if (!hit || hit.dataset.view === 'settings') return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (typeof showView === 'function') showView('settings', { silent: true });
+    }
+
+    window.shopIsApproved = shopOpsUnlocked;
     window.shopOpsUnlocked = shopOpsUnlocked;
     window.shopIsPending = shopIsPending;
     window.shopGuardView = shopGuardView;
     window.shopApplyApproval = shopApplyApproval;
     window.shopPaintLock = shopPaintLock;
+    window.shopRoleLabel = shopRoleLabel;
+    window.shopPaintRole = shopPaintRole;
     window.SHOP_VISITOR_NOTICE = NOTICE;
 
+    if (!shopOpsUnlocked()) document.documentElement.classList.add('shop-lock-boot');
+    document.addEventListener('click', shopLockClicks, true);
+    window.addEventListener('hashchange', () => {
+        if (!shopOpsUnlocked() && typeof showView === 'function') {
+            showView('settings', { silent: true });
+        }
+    });
     document.addEventListener('DOMContentLoaded', shopPaintLock);
+    shopPaintLock();
 }());

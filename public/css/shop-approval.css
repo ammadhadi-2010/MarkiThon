@@ -13,20 +13,42 @@
 }
 .mt-pending-bar[hidden] { display: none !important; }
 
-body.shop-pending .nav-item[data-view]:not([data-view="settings"]),
-body.shop-visitor .nav-item[data-view]:not([data-view="settings"]) {
-    display: none !important;
-}
+html.shop-lock-boot .view:not(#view-settings),
 body.shop-pending .view:not(#view-settings),
 body.shop-visitor .view:not(#view-settings) {
     display: none !important;
 }
+
+body.shop-pending .nav-item.shop-nav-locked,
+body.shop-visitor .nav-item.shop-nav-locked,
+body.shop-pending .nav-item[data-view]:not([data-view="settings"]),
+body.shop-visitor .nav-item[data-view]:not([data-view="settings"]) {
+    opacity: 0.42;
+    pointer-events: none;
+    cursor: not-allowed;
+    filter: grayscale(0.4);
+}
+
 body.shop-pending #invQuickActions,
 body.shop-pending #view-dashboard .dash-actions,
-body.shop-pending .store-subnav {
+body.shop-pending .dash-quick-grid,
+body.shop-pending .store-subnav,
+body.shop-pending #view-billing,
+body.shop-pending #view-inventory {
     display: none !important;
+    pointer-events: none !important;
+}
+
+@media (max-width: 1100px) {
+    body.shop-pending .profile span,
+    body.shop-visitor .profile span {
+        display: inline !important;
+        font-size: 11px;
+        color: #fde68a;
+    }
 }
 
 @media (max-width: 700px) {
     .mt-pending-bar { font-size: 12px; padding: 8px 10px; }
+    body.shop-pending .nav-item { min-height: 42px; }
 }

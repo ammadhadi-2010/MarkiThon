@@ -42,6 +42,8 @@ function toggleSidebar(event) {
 
 function showView(name, opts = {}) {
     if (typeof shopGuardView === 'function') name = shopGuardView(name, opts);
+    const locked = typeof shopOpsUnlocked === 'function' && !shopOpsUnlocked();
+    if (locked) name = 'settings';
     if (name === 'store' && opts.storeSec === 'customers') {
         showView('customers', opts);
         return;
@@ -87,6 +89,7 @@ function showView(name, opts = {}) {
         setInvPageMode(opts.invMode || 'product');
     }
     if (opts.skipRefresh) return;
+    if (locked && name !== 'settings') return;
     if (name === 'dashboard') {
         requestAnimationFrame(() => refreshLinkedView(name));
         return;
@@ -95,6 +98,9 @@ function showView(name, opts = {}) {
 }
 
 function refreshLinkedView(name) {
+    if (typeof shopOpsUnlocked === 'function' && !shopOpsUnlocked() && name !== 'settings') {
+        return;
+    }
     const run = async () => {
         if (name === 'dashboard' && typeof refreshDashboard === 'function') await refreshDashboard();
         if (name === 'inventory' && typeof loadProducts === 'function') await loadProducts();
@@ -128,7 +134,17 @@ function pathForView(name) {
     return '/app';
 }
 
+function viewFromHash() {
+    const hash = String(location.hash || '').replace(/^#\/?/, '').split('?')[0];
+    if (!hash) return '';
+    if (hash === 'pos' || hash === 'billing') return 'billing';
+    const known = NAV_ITEMS.some((row) => row[0] === hash);
+    return known ? hash : '';
+}
+
 function viewFromPath(path) {
+    const hashed = viewFromHash();
+    if (hashed) return hashed;
     const raw = String(path || '');
     if (raw === '/customers' || raw.indexOf('/customers/') === 0
         || raw.indexOf('/online-store/customers') === 0) return 'customers';
@@ -155,6 +171,10 @@ function syncAdminPath(name) {
 }
 
 function bootAdminPath() {
+    if (typeof shopOpsUnlocked === 'function' && !shopOpsUnlocked()) {
+        showView('settings', { skipPath: true, silent: true });
+        return;
+    }
     const path = String(location.pathname || '');
     if (path === '/online-store/customers' || path.indexOf('/online-store/customers/') === 0) {
         history.replaceState({ view: 'customers' }, '', '/customers');
@@ -174,17 +194,25 @@ function bootAdminPath() {
 
 function renderNav() {
     const nav = document.getElementById('sidebarNav');
-    const pending = typeof shopIsPending === 'function' && shopIsPending();
+    const pending = typeof shopOpsUnlocked === 'function' && !shopOpsUnlocked();
     const active = pending ? 'settings' : (viewFromPath(location.pathname) || 'dashboard');
-    const items = pending ? NAV_ITEMS.filter((row) => row[0] === 'settings') : NAV_ITEMS;
-    nav.innerHTML = items.map(([id, label]) => `
-        <button class="nav-item${id === active ? ' active' : ''}" data-view="${id}" type="button">
+    nav.innerHTML = NAV_ITEMS.map(([id, label]) => {
+        const locked = pending && id !== 'settings';
+        return `
+        <button class="nav-item${id === active ? ' active' : ''}${locked ? ' shop-nav-locked' : ''}"
+            data-view="${id}" type="button"${locked ? ' disabled aria-disabled="true"' : ''}>
             ${label}
-        </button>
-    `).join('');
+        </button>`;
+    }).join('');
     nav.querySelectorAll('.nav-item').forEach((btn) => {
         if (btn.classList.contains('nav-parent')) return;
-        btn.addEventListener('click', () => showView(btn.dataset.view));
+        btn.addEventListener('click', () => {
+            if (btn.disabled || btn.classList.contains('shop-nav-locked')) {
+                showView('settings');
+                return;
+            }
+            showView(btn.dataset.view);
+        });
     });
     if (typeof bindStoreNav === 'function') bindStoreNav();
 }
@@ -199,6 +227,10 @@ document.addEventListener('DOMContentLoaded', () => {
     disableAutofill(document);
     bootAdminPath();
     window.addEventListener('popstate', () => {
+        const view = viewFromPath(location.pathname) || 'dashboard';
+        showView(view, { skipPath: true });
+    });
+    window.addEventListener('hashchange', () => {
         const view = viewFromPath(location.pathname) || 'dashboard';
         showView(view, { skipPath: true });
     });

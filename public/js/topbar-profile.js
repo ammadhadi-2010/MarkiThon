@@ -138,7 +138,9 @@ function bindTopbarProfile() {
     fetch('/api/auth/vendor/me', { credentials: 'include', headers })
         .then((response) => response.ok ? response.json() : null)
         .then((data) => {
-            if (data && data.user) topbarPaintAvatar(data.user);
+            if (!data || !data.user) return;
+            topbarPaintAvatar(data.user);
+            if (typeof shopPaintRole === 'function') shopPaintRole(data.user);
         })
         .catch(() => {});
 }

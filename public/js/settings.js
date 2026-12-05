@@ -10,8 +10,12 @@ function applyShopProfile(row) {
     if (shop && (row.shopName || label)) shop.textContent = row.shopName || label;
     const owner = document.querySelector('.profile strong');
     if (owner && label) owner.textContent = label;
-    const role = document.querySelector('.profile span');
-    if (role) role.textContent = 'Shopkeeper';
+    const role = document.querySelector('#topProfile span, .profile span');
+    if (role) {
+        role.textContent = typeof shopRoleLabel === 'function'
+            ? shopRoleLabel(row)
+            : (row.opsUnlocked ? 'Shopkeeper' : (row.isSetupCompleted ? 'Pending Approval' : 'Visitor'));
+    }
     const url = String(row.imageUrl || row.avatarUrl || row.avatar || row.profileImage || '').trim();
     const hasPhotoField = row.imageUrl !== undefined
         || row.avatarUrl !== undefined
